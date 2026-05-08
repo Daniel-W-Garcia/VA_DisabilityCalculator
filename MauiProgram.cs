@@ -1,8 +1,7 @@
-﻿using Microsoft.Extensions.Logging;
-using Syncfusion.Licensing;
+﻿using Microsoft.Maui.Controls.Hosting;
+using Microsoft.Maui.Hosting;
 using Syncfusion.Maui.Core.Hosting;
 using Syncfusion.Maui.Toolkit.Hosting;
-using VACalculatorApp.Services;
 
 namespace VACalculatorApp;
 
@@ -20,12 +19,6 @@ public static class MauiProgram
                 fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                 fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
             });
-
-#if DEBUG
-        builder.Logging.AddDebug();
-        builder.Services.AddSingleton<CalculationViewModel>();
-        builder.Services.AddSingleton<CompensationDatabaseService>();
-#endif
 
         return builder.Build();
     }

@@ -4,4 +4,4 @@ obj/
 riderModule.iml
 /_ReSharper.Caches/
 secrets.json
-secrets.json
+/upload-keystore.jks

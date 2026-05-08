@@ -5,28 +5,25 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="15da1041-fea0-43b8-ba90-0dac4366ca4f" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.VACalculator.dir/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.VACalculator.dir/.idea/workspace.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/.idea.VACalculator/.idea/.name" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/.idea.VACalculator/.idea/dataSources.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/.idea.VACalculator/.idea/db-forest-config.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/.idea.VACalculator/.idea/libraries/androidx_core_core_splashscreen.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/.idea.VACalculator/.idea/libraries/androidx_core_core_viewtree.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/.idea.VACalculator/.idea/libraries/androidx_lifecycle_lifecycle_viewmodel_savedstate_android.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/.idea.VACalculator/.idea/libraries/androidx_navigation_navigation_common_android.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/.idea.VACalculator/.idea/libraries/androidx_navigation_navigation_runtime_android.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/.idea.VACalculator/.idea/libraries/androidx_savedstate_savedstate_android.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/.idea.VACalculator/.idea/libraries/androidx_tracing_tracing_android.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/.idea.VACalculator/.idea/libraries/androidx_window_window_core.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/.idea.VACalculator/.idea/libraries/androidx_window_window_core_jvm.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/.idea.VACalculator/.idea/deploymentTargetSelector.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.VACalculator/.idea/deploymentTargetSelector.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/caches/deviceStreaming.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vs/ProjectEvaluation/vacalculator.metadata.v9.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.vs/ProjectEvaluation/vacalculator.metadata.v9.bin" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vs/ProjectEvaluation/vacalculator.projects.v9.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.vs/ProjectEvaluation/vacalculator.projects.v9.bin" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vs/ProjectEvaluation/vacalculator.strings.v9.bin" beforeDir="false" afterPath="$PROJECT_DIR$/.vs/ProjectEvaluation/vacalculator.strings.v9.bin" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vs/VACalculator/DesignTimeBuild/.dtbcache.v2" beforeDir="false" afterPath="$PROJECT_DIR$/.vs/VACalculator/DesignTimeBuild/.dtbcache.v2" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vs/VACalculator/FileContentIndex/048af53f-c1c6-4965-8d7b-cd88c0ce13ae.vsidx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vs/VACalculator/FileContentIndex/1ae41ab3-23dd-478d-ae08-14da9b6bad82.vsidx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vs/VACalculator/FileContentIndex/e0c724cb-6b51-43b8-9baa-427b91c1b290.vsidx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vs/VACalculator/FileContentIndex/f1c04c21-4a3c-43a9-9f95-f4e3bd43916e.vsidx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vs/VACalculator/v17/.futdcache.v2" beforeDir="false" afterPath="$PROJECT_DIR$/.vs/VACalculator/v17/.futdcache.v2" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vs/VACalculator/v17/.suo" beforeDir="false" afterPath="$PROJECT_DIR$/.vs/VACalculator/v17/.suo" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vs/VACalculator/v17/DocumentLayout.backup.json" beforeDir="false" afterPath="$PROJECT_DIR$/.vs/VACalculator/v17/DocumentLayout.backup.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vs/VACalculator/v17/DocumentLayout.json" beforeDir="false" afterPath="$PROJECT_DIR$/.vs/VACalculator/v17/DocumentLayout.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vs/slnx.sqlite" beforeDir="false" afterPath="$PROJECT_DIR$/.vs/slnx.sqlite" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/App.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/App.xaml.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Folder.DotSettings.user" beforeDir="false" afterPath="$PROJECT_DIR$/Folder.DotSettings.user" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/KnightsTourPage.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/KnightsTourPage.xaml.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Platforms/iOS/Info.plist" beforeDir="false" afterPath="$PROJECT_DIR$/Platforms/iOS/Info.plist" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/MauiProgram.cs" beforeDir="false" afterPath="$PROJECT_DIR$/MauiProgram.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/VACalculatorApp.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/VACalculatorApp.csproj" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/VACalculatorApp.csproj.user" beforeDir="false" afterPath="$PROJECT_DIR$/VACalculatorApp.csproj.user" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/compensation_rates.db3" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -47,26 +44,27 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;AnalyzeApkAction.lastApkPath&quot;: &quot;F:/C# Learning/MSSA Course/Assignments/VACalculator/bin/net9.0-android/com.companyname.vacalculatorapp-Signed.apk&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.readMode.enableVisualFormatting&quot;: &quot;true&quot;,
-    &quot;ScreenshotViewer.SavePath&quot;: &quot;F:/C# Learning/MSSA Course/Assignments/VACalculator&quot;,
-    &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
-    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;F:/C# Learning/MSSA Course/Assignments/VACalculator&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Project&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.0&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.2&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;AndroidSdkUpdater&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "AnalyzeApkAction.lastApkPath": "F:/C# Learning/MSSA Course/Assignments/VACalculator/bin/net9.0-android/com.companyname.vacalculatorapp-Signed.apk",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.cidr.known.project.marker": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.readMode.enableVisualFormatting": "true",
+    "ScreenshotViewer.SavePath": "F:/C# Learning/MSSA Course/Assignments/VACalculator",
+    "cf.first.check.clang-format": "false",
+    "cidr.known.project.marker": "true",
+    "git-widget-placeholder": "main",
+    "ignore.virus.scanning.warn.message": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "/home/daniel/RiderProjects/VaCalculatorMssaFinal",
+    "project.structure.last.edited": "Project",
+    "project.structure.proportion": "0.0",
+    "project.structure.side.proportion": "0.2",
+    "settings.editor.selected.configurable": "AndroidSdkUpdater"
   }
-}</component>
+}]]></component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">

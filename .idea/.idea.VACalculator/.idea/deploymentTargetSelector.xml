@@ -4,10 +4,10 @@
     <selectionStates>
       <SelectionState runConfigName="VACalculatorApp">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2025-05-15T21:12:53.644585400Z">
+        <DropdownSelection timestamp="2026-05-08T01:36:40.363003219Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\itodo\.android\avd\Pixel_8.avd" />
+              <DeviceId pluginId="LocalEmulator" identifier="path=/home/daniel/.android/avd/Pixel_9.avd" />
             </handle>
           </Target>
         </DropdownSelection>
