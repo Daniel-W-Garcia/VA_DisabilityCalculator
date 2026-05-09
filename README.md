@@ -1,0 +1,99 @@
+# VACalculator
+
+VACalculator is a .NET MAUI application built in C# that helps users estimate combined VA disability ratings and compensation based on disability percentages and dependent information.
+
+In addition to the calculator, the app also includes a Knight’s Tour game feature.
+
+## Features
+
+### VA Disability Calculator
+- Combine multiple disability percentages into a single rounded combined rating
+- Estimate compensation based on:
+  - marital status
+  - number of parents
+  - children under 18
+  - children over 18 in school
+- Uses database-backed compensation rate lookups
+- Supports additional dependent-related adjustments for eligible ratings
+
+### Knight’s Tour Game
+- Play an interactive Knight’s Tour puzzle
+- Restart the game and choose a starting position
+- Tracks moves and win/loss state
+
+
+## How It Works
+
+The calculator logic combines disability ratings by sorting them from highest to lowest, applying each percentage against the remaining non-disabled portion, and rounding the final result to the nearest 10%, capped at 100%.
+
+Compensation is then calculated using the combined rating and dependent information through a database-backed lookup.
+
+## Getting Started
+
+### Prerequisites
+
+To build and run this project, you should have:
+
+- **Visual Studio 2022 or later**
+- **.NET MAUI workload**
+- Appropriate platform tooling depending on your target:
+  - Android SDK
+  - Xcode/macOS tooling for iOS or Mac Catalyst
+  - Windows SDK for Windows builds
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/Daniel-W-Garcia/VACalculator.git
+cd VACalculator
+```
+
+### Open the Project
+
+Open the solution file in Visual Studio:
+
+```text
+VACalculator.sln
+```
+
+### Run the App
+
+From Visual Studio:
+1. Select your target platform
+2. Choose an emulator, simulator, or local machine
+3. Build and run the project
+
+## Usage
+
+### VA Calculator
+1. Add one or more disability percentages
+2. Set dependent information such as spouse, parents, and children
+3. View:
+   - combined disability rating
+   - estimated compensation
+
+### Knight’s Tour
+1. Navigate to the Knight’s Tour page
+2. Select a starting square
+3. Continue making valid knight moves until no legal moves remain or the tour is completed
+
+## Notes
+
+- Compensation values are based on the app’s included local rate data.
+- This project is intended as a utility app and should not be treated as an official government calculator.
+- Always verify benefit information against official VA sources before making financial or benefits decisions.
+
+## Contributing
+
+Contributions, suggestions, and bug reports are welcome.
+
+If you want to contribute:
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Open a pull request
+
+## Author
+
+**Daniel W. Garcia**  
+GitHub: `Daniel-W-Garcia`
