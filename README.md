@@ -1,6 +1,6 @@
-# VACalculator
+# VA Disability Calculator
 
-VACalculator is a .NET MAUI application built in C# that helps users estimate combined VA disability ratings and compensation based on disability percentages and dependent information.
+This is a .NET MAUI application built in C# that helps users estimate combined VA disability ratings and compensation based on disability percentages and dependent information.
 
 In addition to the calculator, the app also includes a Knight’s Tour game feature.
 
