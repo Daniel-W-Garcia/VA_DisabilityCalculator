@@ -5,6 +5,10 @@ cd "$(dirname "$0")"
 OUT=bin/Release/net10.0-android
 AAB=$OUT/publish/com.companyname.VADisabilityCalculator-Signed.aab
 
+# Never ship a build whose rating math does not match VA's table.
+dotnet test VACalculator.Tests -v q -nologo
+echo "Tests passed."
+
 read -r -s -p "Upload keystore password: " KS_PASS; echo
 export KS_PASS
 

@@ -24,7 +24,7 @@ In addition to the calculator, the app also includes a Knight’s Tour game feat
 
 ## How It Works
 
-The calculator logic combines disability ratings by sorting them from highest to lowest, applying each percentage against the remaining non-disabled portion, and rounding the final result to the nearest 10%, capped at 100%.
+The calculator logic combines disability ratings by sorting them from highest to lowest, applying each percentage against the remaining non-disabled portion and rounding to a whole number after each step (as 38 CFR 4.25 does), then rounding the final result to the nearest 10%, capped at 100%.
 
 Compensation is then calculated using the combined rating and dependent information through a database-backed lookup.
 

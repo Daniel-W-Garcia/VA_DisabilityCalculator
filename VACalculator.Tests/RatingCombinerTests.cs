@@ -19,6 +19,10 @@ public class RatingCombinerTests
     // the order ratings are entered in does not matter
     [InlineData(new[] { 10, 60, 30 }, 75)]
     [InlineData(new[] { 20, 40, 60 }, 81)]
+    // with four or more ratings the order they are combined in changes the result, so these fail if the sort is lost
+    [InlineData(new[] { 10, 10, 30, 90 }, 95)]
+    [InlineData(new[] { 20, 20, 20, 50 }, 74)]
+    [InlineData(new[] { 50, 20, 20, 20 }, 74)]
     // edges
     [InlineData(new int[0], 0)]
     [InlineData(new[] { 70 }, 70)]

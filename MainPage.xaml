@@ -314,7 +314,7 @@
                                            Text='Apply Sequentially: Each rating is a percentage of the remaining healthy percentage.' />
                                     <Label TextColor="Black" Padding="40,0" HorizontalTextAlignment="Start"
                                            FontSize="12"
-                                           Text='ex: A 50% rating leaves 50% "healthy". A second 50% rating would apply to the remaining 50%, adding 25% (total 75%).' />
+                                           Text='ex: A 50% rating leaves 50% "healthy". A second 50% rating would apply to the remaining 50%, adding 25% (total 75%). As the VA does, the result is rounded to a whole number after each rating is applied.' />
                                     <Label TextColor="Black" Padding="20, 20,20,10" FontSize="14" FontAttributes="Bold"
                                            FontFamily="OpenSansRegular"
                                            Text='Rounded and Capped: The total is rounded up to the nearest 10% and capped at 100%.' />
