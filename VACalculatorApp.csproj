@@ -14,6 +14,8 @@
         <SingleProject>true</SingleProject>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <!-- Tests and docs live in subfolders of this project directory; keep them out of the app build -->
+        <DefaultItemExcludes>$(DefaultItemExcludes);VACalculator.Tests\**;docs\**</DefaultItemExcludes>
 
         <!-- Display name -->
         <ApplicationTitle>VA App</ApplicationTitle>
