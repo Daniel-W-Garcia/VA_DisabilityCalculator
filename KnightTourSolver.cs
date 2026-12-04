@@ -1,6 +1,6 @@
 ﻿namespace VACalculatorApp;
 
-public class KnightTourSolver //this whole thing is copied from the internet https://www.geeksforgeeks.org/the-knights-tour-problem/
+public class KnightTourSolver //this whole thing is copied from https://www.geeksforgeeks.org/the-knights-tour-problem/
 {
     static bool isSafe(int x, int y, int n, int[,] board) {
         return (x >= 0 && y >= 0 && x < n &&

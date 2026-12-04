@@ -388,16 +388,28 @@
                         </SfPopup:SfPopup.ContentTemplate>
                     </SfPopup:SfPopup>
 
-                    <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto" ColumnSpacing="15" RowSpacing="15">
+                    <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto" ColumnSpacing="15" RowSpacing="15">
+                        
+                        <Label Text="Running Percentage"
+                               Grid.Row="0" Grid.Column="0"
+                               FontSize="16"
+                               VerticalOptions="Center" />
+                        <Label x:Name="UnroundedRatingLabel"
+                               Text="{Binding UnroundedRatingText}"
+                               Grid.Row="0" Grid.Column="1"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="#eb4709"
+                               VerticalOptions="Center" />
 
                         <!-- Combined Rating -->
-                        <Label Text="Combined Rating:"
-                               Grid.Row="0" Grid.Column="0"
+                        <Label Text="VA Combined Rating:"
+                               Grid.Row="1" Grid.Column="0"
                                FontSize="16"
                                VerticalOptions="Center" />
                         <Label x:Name="CombinedRatingLabel"
                                Text="{Binding CombinedRatingText}"
-                               Grid.Row="0" Grid.Column="1"
+                               Grid.Row="1" Grid.Column="1"
                                FontSize="20"
                                FontAttributes="Bold"
                                TextColor="#03A305"
@@ -405,12 +417,12 @@
 
                         <!-- Compensation Amount -->
                         <Label Text="Monthly Compensation:"
-                               Grid.Row="1" Grid.Column="0"
+                               Grid.Row="2" Grid.Column="0"
                                FontSize="16"
                                VerticalOptions="Center" />
                         <Label x:Name="CompensationLabel"
                                Text="{Binding CompensationText}"
-                               Grid.Row="1" Grid.Column="1"
+                               Grid.Row="2" Grid.Column="1"
                                FontSize="20"
                                FontAttributes="Bold"
                                TextColor="#03A305"
@@ -424,7 +436,6 @@
                               CornerRadius="8"
                               Margin="0,20,0,0" />
             
-
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

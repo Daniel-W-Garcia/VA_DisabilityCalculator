@@ -67,6 +67,20 @@ public class CalculationViewModel : INotifyPropertyChanged
             UpdateCalculation();
         }
     }
+    
+    private double? _unroundedRating;
+    public double? UnroundedRating
+    {
+        get => _unroundedRating;
+        set 
+        { 
+            _unroundedRating = value; 
+            OnPropertyChanged("UnroundedRating"); 
+            OnPropertyChanged("UnroundedRatingText");
+        }
+    }
+
+    public string UnroundedRatingText => UnroundedRating.HasValue ? $"{UnroundedRating.Value:F2}%" : "--%";
 
     private int? _combinedRating; //nullable IOT use HasValue in text output of CombinedRatingText
     public int? CombinedRating
@@ -79,6 +93,7 @@ public class CalculationViewModel : INotifyPropertyChanged
             OnPropertyChanged("CombinedRatingText");
         }
     }
+    
     public string CombinedRatingText => CombinedRating.HasValue ? $"{CombinedRating}%" : "--%";
 
     private float _compensation;
@@ -205,7 +220,11 @@ public class CalculationViewModel : INotifyPropertyChanged
             if (Percents.Count > 0)
             {
                 List<int> percentages = Percents.Select(p => p.Value).ToList();
-                int combinedRating = CalculateRate.CombineDisabilityRatings(percentages);
+                
+                double rawRating = CalculateRate.GetRawDisabilityRating(percentages);
+                int combinedRating = CalculateRate.CombineDisabilityRatings(rawRating);
+                
+                UnroundedRating = rawRating;
 
                 int childrenUnder18 = SelectedNumberOfChildUnder18?.Value ?? 0;
                 int childrenOver18 = SelectedNumberOfChildrenOver18InSchool?.Value ?? 0;
@@ -230,6 +249,7 @@ public class CalculationViewModel : INotifyPropertyChanged
             }
             else
             {
+                UnroundedRating = null;
                 CombinedRating = null;
                 Compensation = 0;
             }

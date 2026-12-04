@@ -13,16 +13,15 @@ public class CompensationDatabaseService
         _dbPath = Path.Combine(FileSystem.AppDataDirectory, "compensation_rates.db3");
     }
 
-    private async Task Init()
-    {
-        if (_database is not null)
-            return;
+    private Task? _initTask;
 
-        // Copy database from app bundle if it doesn't exist
-        if (!File.Exists(_dbPath))
-        {
-            await CopyDatabaseFromBundle();
-        }
+    private Task Init() => _initTask ??= InitCore();
+
+    private async Task InitCore()
+    {
+        // The bundled database is read-only reference data. Refresh it on every launch
+        // so an app update that ships new rates replaces the copy from the old version.
+        await CopyDatabaseFromBundle();
 
         _database = new SQLiteAsyncConnection(_dbPath);
     }
