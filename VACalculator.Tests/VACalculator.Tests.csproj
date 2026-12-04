@@ -22,4 +22,9 @@
     <Compile Include="..\RatingCombiner.cs" Link="RatingCombiner.cs" />
   </ItemGroup>
 
+  <!-- VA's Combined Ratings Table (38 CFR 4.25, Table I), used to check every cell against RatingCombiner. -->
+  <ItemGroup>
+    <None Update="TableI.csv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
