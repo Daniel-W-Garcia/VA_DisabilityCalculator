@@ -1,6 +1,6 @@
 # Combined rating: match VA's rounding (v2.1.3)
 
-Status: awaiting approval
+Status: approved 2026-12-04
 Date: 2026-12-04
 
 ## Why
