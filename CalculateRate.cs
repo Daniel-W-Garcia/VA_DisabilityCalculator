@@ -52,29 +52,4 @@ public class CalculateRate
         }
         return rate;
     }
-    
-    public static double GetRawDisabilityRating(List<int> ratings)
-    {
-        if (ratings == null || ratings.Count == 0) return 0;
-        if (ratings.Count == 1) return ratings[0];
-
-        var sorted = ratings.OrderByDescending(r => r).ToList();
-        double remaining = 100.0;
-        double combined = 0.0;
-
-        foreach (var r in sorted)
-        {
-            combined += (remaining * r) / 100.0;
-            remaining = 100.0 - combined;
-        }
-        return combined;
-    }
-    
-    public static int CombineDisabilityRatings(double rawRating)
-    {
-        int rating = (int)Math.Round(rawRating / 10.0, MidpointRounding.AwayFromZero) * 10;
-    
-        return Math.Min(rating, 100);
-    }
-
 }

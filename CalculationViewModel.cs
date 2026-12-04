@@ -68,8 +68,8 @@ public class CalculationViewModel : INotifyPropertyChanged
         }
     }
     
-    private double? _unroundedRating;
-    public double? UnroundedRating
+    private int? _unroundedRating; // VA combined value before it is converted to a multiple of 10
+    public int? UnroundedRating
     {
         get => _unroundedRating;
         set 
@@ -80,7 +80,7 @@ public class CalculationViewModel : INotifyPropertyChanged
         }
     }
 
-    public string UnroundedRatingText => UnroundedRating.HasValue ? $"{UnroundedRating.Value:F2}%" : "--%";
+    public string UnroundedRatingText => UnroundedRating.HasValue ? $"{UnroundedRating}%" : "--%";
 
     private int? _combinedRating; //nullable IOT use HasValue in text output of CombinedRatingText
     public int? CombinedRating
@@ -221,10 +221,10 @@ public class CalculationViewModel : INotifyPropertyChanged
             {
                 List<int> percentages = Percents.Select(p => p.Value).ToList();
                 
-                double rawRating = CalculateRate.GetRawDisabilityRating(percentages);
-                int combinedRating = CalculateRate.CombineDisabilityRatings(rawRating);
+                int combinedValue = RatingCombiner.Combine(percentages);
+                int combinedRating = RatingCombiner.ToFinalRating(combinedValue);
                 
-                UnroundedRating = rawRating;
+                UnroundedRating = combinedValue;
 
                 int childrenUnder18 = SelectedNumberOfChildUnder18?.Value ?? 0;
                 int childrenOver18 = SelectedNumberOfChildrenOver18InSchool?.Value ?? 0;
