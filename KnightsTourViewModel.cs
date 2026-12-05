@@ -133,7 +133,8 @@ public class KnightsTourViewModel : INotifyPropertyChanged
 
     private async Task NavigateBack()
     {
-        await Shell.Current.GoToAsync("mainpage");
+        // Return to the calculator the user came from (and its ratings), not a new copy on top of the game.
+        await Shell.Current.GoToAsync("//MainPage");
     }
 
     protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)

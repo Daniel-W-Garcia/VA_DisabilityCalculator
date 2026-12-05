@@ -453,8 +453,8 @@
                     </VerticalStackLayout>
                 </Frame>
 
-                <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="Knight's Tour Game"
-                                  Clicked="GoToKnightTour_OnClicked"
+                <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="Games"
+                                  Clicked="GoToGames_OnClicked"
                                   HorizontalOptions="Center"
                                   CornerRadius="8"
                                   Margin="0,20,0,0" />

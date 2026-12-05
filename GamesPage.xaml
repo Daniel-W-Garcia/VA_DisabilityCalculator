@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:VACalculatorApp"
+             x:Class="VACalculatorApp.GamesPage"
+             Title="Games">
+
+    <ScrollView>
+        <!-- One card per game in GameCatalog -->
+        <VerticalStackLayout Padding="15" Spacing="15"
+                             BindableLayout.ItemsSource="{x:Static local:GameCatalog.Games}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="local:GameInfo">
+                    <Frame BorderColor="LightGray" CornerRadius="8" Padding="0" HasShadow="True">
+                        <Grid>
+                            <VerticalStackLayout Spacing="6" Margin="15">
+                                <Label Text="{Binding Name}" FontSize="20" FontAttributes="Bold" LineBreakMode="WordWrap"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <Label Text="{Binding Description}" FontSize="16" LineBreakMode="WordWrap"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                            </VerticalStackLayout>
+                            <!-- A real button over the whole card, so a screen reader announces one button
+                                 and can press it. The labels under it are what sighted users read. -->
+                            <Button BackgroundColor="Transparent" CornerRadius="8"
+                                    Clicked="Game_OnClicked"
+                                    SemanticProperties.Description="{Binding SpokenDescription}"
+                                    SemanticProperties.Hint="Opens the game" />
+                        </Grid>
+                    </Frame>
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
