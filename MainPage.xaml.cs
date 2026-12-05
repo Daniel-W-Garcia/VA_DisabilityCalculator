@@ -31,6 +31,10 @@ public partial class MainPage : ContentPage
 
     private void InfoButton_OnClicked(object? sender, EventArgs e)
     {
+        // The help text is longer than a small screen. Size the popup to the page so its text scrolls
+        // and the Close button stays on screen at any font size.
+        VaMathPopup.WidthRequest = Width * 0.94;
+        VaMathPopup.HeightRequest = Height * 0.9;
         VaMathPopup.Show();
     }
 

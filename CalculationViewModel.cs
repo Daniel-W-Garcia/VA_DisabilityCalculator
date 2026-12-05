@@ -123,9 +123,14 @@ public class CalculationViewModel : INotifyPropertyChanged
             _compensation = value;
             OnPropertyChanged("Compensation");
             OnPropertyChanged("CompensationText");
+            OnPropertyChanged("CompensationCaption");
         }
     }
-    public string CompensationText => Compensation >= 0 ? Compensation.ToString("C") : "Rate not available";
+
+    // A negative amount means the rate could not be read. The results bar is too narrow for a sentence
+    // in its large type at big font sizes, so the amount shows "--" and the caption carries the message.
+    public string CompensationText => Compensation >= 0 ? Compensation.ToString("C") : "--";
+    public string CompensationCaption => Compensation >= 0 ? "Monthly" : "Rate not available";
 
     private bool _isMarried;
     public bool IsMarried
