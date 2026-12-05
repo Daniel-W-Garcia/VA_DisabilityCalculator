@@ -87,18 +87,27 @@ another game's name, colours, typeface or layout.
 - A move that changes nothing is not a move: no new tile, no score, nothing
   to undo.
 - Score: each merge adds the value of the tile it creates.
-- Goal: 1024, 2048, 4096, 8192 or Endless. The game is won the first time
-  the highest tile is at or above the goal. The player is told once and
-  chooses "Keep going" or "New game". Keep going raises the goal to the next
-  step (8192 goes to Endless) and play continues.
-- The goal can be changed at any time from the game screen. If the new goal
-  is already met by the highest tile, that counts as reaching it.
+- Goal: 1024, 2048, 4096, 8192 or Endless. There are two values. The
+  **chosen goal** is the player's setting, remembered between games; a new
+  game starts with it. The **target** belongs to the game in progress and
+  starts equal to the chosen goal.
+- The game is won the first time the highest tile is at or above the
+  target. The player is told once and chooses "Keep going" or "New game".
+- Keep going raises this game's target to the first step above the highest
+  tile on the board (Endless if there is none) and play continues. It does
+  not change the chosen goal, so the next new game starts at the player's
+  own setting again.
+- The goal control on the screen shows this game's target. Picking a value
+  there sets both the chosen goal and the target. If the highest tile
+  already meets the new target, that is a win, announced once.
 - Lost: the board is full and no two neighbouring tiles are equal. The
   player is shown the score and offered Undo and New game.
 - Undo takes back the last move (board, score, and the tile that appeared).
   One step only: after an undo, Undo is unavailable until the next move.
   Undo is allowed after a loss.
-- New game asks for confirmation if the current game has a score above zero.
+- Undo does not change the target, the chosen goal or the records.
+- New game asks for confirmation if the current game has a score above
+  zero, except from the loss message.
 
 ## Screen
 
@@ -123,7 +132,9 @@ another game's name, colours, typeface or layout.
 ```
 
 - The board is a square as wide as the screen allows (with side margins so
-  swipes do not start at the screen edge), never taller than the space left.
+  swipes do not start at the screen edge). On a screen too short for
+  everything, the board keeps a usable size and the page scrolls; a swipe
+  that starts on the board still moves tiles.
 - Tile colours come from the app's own purple family (`Primary` #512BD4,
   `Secondary` #DFD8F7, `Tertiary` #2B0B98 and steps between), light for low
   values and deep for high ones, with a separate set for dark theme. Number
@@ -144,17 +155,20 @@ another game's name, colours, typeface or layout.
 
 - Best score and highest tile ever.
 - The chosen goal.
-- The game in progress: board, score, whether the goal was already reached,
-  and what Undo needs. Saved after every move and restored when the screen
+- The game in progress: board, score, its target, whether a win or loss
+  message is still waiting to be answered, and what Undo needs. Saved after every move and restored when the screen
   opens. Unreadable or impossible data (wrong size, values that are not
-  powers of two) is discarded and a new game starts.
+  powers of two) is discarded and a new game starts. A win or loss message
+  that was not answered before the app closed is shown again.
 
 ## Tests
 
 Rules, from the list above, each with at least one case: sliding in all four
 directions; merge once per move (the three examples); no-change move; new
 tile placement and value with a fixed random source; score; win at each
-goal, win once only, win by changing the goal; keep going raises the goal;
+goal, win once only, win by changing the goal; keep going raises the target
+past steps already met and leaves the chosen goal; a new game uses the
+chosen goal;
 loss detection (full board with and without a possible merge); undo, undo
 twice, undo after loss; save and restore round trip; damaged saved data.
 
@@ -169,8 +183,9 @@ Claude's calls. Each can be changed.
 
 - **Name "Double Up"** is a placeholder until the owner picks one.
 - **Default goal 1024**, the shortest game, since games are a small extra.
-- **"Keep going" raises the goal to the next step** rather than switching
-  straight to Endless.
+- **"Keep going" raises this game's target to the next step not yet
+  reached** rather than switching to Endless, and leaves the player's
+  chosen goal alone, so a player on 1024 does not drift to Endless.
 - **One best score for all goals**, not one per goal.
 - **Arrow buttons and TalkBack support** were not asked for; they are there
   because swipes cannot be made with a screen reader.
