@@ -2,7 +2,7 @@
 
 This is a .NET MAUI application built in C# that helps users estimate combined VA disability ratings and compensation based on disability percentages and dependent information.
 
-In addition to the calculator, the app also includes a Knight’s Tour game feature.
+In addition to the calculator, the app has a Games screen, opened from the Games button at the bottom of the calculator. Knight’s Tour is the first game on it.
 
 ## Features
 
@@ -87,7 +87,7 @@ dotnet test VACalculator.Tests
    - estimated compensation
 
 ### Knight’s Tour
-1. Navigate to the Knight’s Tour page
+1. Tap Games at the bottom of the calculator, then Knight’s Tour
 2. Select a starting square
 3. Continue making valid knight moves until no legal moves remain or the tour is completed
 

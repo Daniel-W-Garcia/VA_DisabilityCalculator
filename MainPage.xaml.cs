@@ -38,12 +38,11 @@ public partial class MainPage : ContentPage
         VaMathPopup.Show();
     }
 
-    private async void GoToKnightTour_OnClicked(object? sender, EventArgs e)
+    private async void GoToGames_OnClicked(object? sender, EventArgs e)
     {
-        
         try
         {
-            await Shell.Current.GoToAsync("knighttour");
+            await Shell.Current.GoToAsync("games");
         }
         catch (Exception ex)
         {
