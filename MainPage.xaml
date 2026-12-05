@@ -13,429 +13,453 @@
 
              Title="VA Disability Calculator">
 
-    <ScrollView>
-        <VerticalStackLayout Spacing="25" Padding="20">
+    <Grid RowDefinitions="Auto,Auto,*">
 
-
-            <!-- Dependent Information -->
-            <Frame BorderColor="LightGray" CornerRadius="8" Padding="10" HasShadow="True">
-                <VerticalStackLayout Spacing="10">
-                    <!-- Grid for input fields -->
-                    <Grid
-                        RowSpacing="10"
-                        ColumnSpacing="16"
-                        Padding="0"
-                        ColumnDefinitions="Auto,*,Auto"
-                        RowDefinitions="Auto,Auto,Auto,Auto,Auto">
-
-                        <!-- Section header -->
-                        <Label Grid.Row="0" Grid.ColumnSpan="3"
-                               Text="Dependent Information"
-                               FontSize="20"
-                               FontAttributes="Bold" />
-
-                        <!-- Married Toggle -->
-                        <Label Grid.Row="1" Grid.Column="0"
-                               Text="Married:" VerticalOptions="Center" HorizontalOptions="Start" />
-                        <SfSwitch:SfSwitch Grid.Row="1" Grid.Column="1"
-                                           IsOn="{Binding IsMarried}"
-                                           x:Name="MarriedSwitch"
-                                           HorizontalOptions="Start" />
-
-                        <!-- Parents Picker -->
-                        <Label Grid.Row="2" Grid.Column="0"
-                               Text="Parents:" VerticalOptions="Center" HorizontalOptions="Start" />
-                        <SfCombo:SfComboBox Grid.Row="2" Grid.Column="1"
-                                            ItemsSource="{Binding ParentCount}"
-                                            SelectedItem="{Binding SelectedNumberOfParents}"
-                                            Stroke="{AppThemeBinding Dark={StaticResource WhiteSmoke}}"
-                                            DropDownIconColor="{AppThemeBinding Dark={StaticResource WhiteSmoke}, Light={StaticResource Black}}"
-                                            TextColor="{AppThemeBinding Dark={StaticResource WhiteSmoke}}"
-                                            BackgroundColor="Transparent"
-                                            x:Name="ParentsPicker"
-                                            WidthRequest="100"
-                                            DropDownItemHeight="33"
-                                            HorizontalOptions="Start" />
-
-                        <!-- Children Under 18 Dropdown -->
-                        <Label Grid.Row="3" Grid.Column="0"
-                               Text="Children Under 18:" VerticalOptions="Center" HorizontalOptions="Start" />
-                        <SfCombo:SfComboBox Grid.Row="3" Grid.Column="1"
-                                            ItemsSource="{Binding ChildUnder18Count}"
-                                            SelectedItem="{Binding SelectedNumberOfChildUnder18}"
-                                            x:Name="ChildrenUnder18Picker"
-                                            BackgroundColor="Transparent"
-                                            Stroke="{AppThemeBinding Dark={StaticResource WhiteSmoke}, Light={StaticResource Black}}"
-                                            DropDownIconColor="{AppThemeBinding Dark={StaticResource WhiteSmoke}, Light={StaticResource Black}}"
-                                            TextColor="{AppThemeBinding Dark={StaticResource WhiteSmoke}, Light={StaticResource Black}}"
-                                            WidthRequest="100"
-                                            MaxDropDownHeight="200"
-                                            DropDownItemHeight="33"
-                                            HorizontalOptions="Start" />
-
-                        <!-- Children Over 18 in School Dropdown -->
-                        <Label Grid.Row="4" Grid.Column="0"
-                               Text="Children Over 18 in School:" VerticalOptions="Center" HorizontalOptions="End" />
-                        <SfCombo:SfComboBox Grid.Row="4" Grid.Column="1"
-                                            ItemsSource="{Binding ChildOver18InSchoolCount}"
-                                            SelectedItem="{Binding SelectedNumberOfChildrenOver18InSchool}"
-                                            BackgroundColor="Transparent"
-                                            Stroke="{AppThemeBinding Dark={StaticResource WhiteSmoke}, Light={StaticResource Black}}"
-                                            DropDownIconColor="{AppThemeBinding Dark={StaticResource WhiteSmoke}, Light={StaticResource Black}}"
-                                            TextColor="{AppThemeBinding Dark={StaticResource WhiteSmoke}, Light={StaticResource Black}}"
-                                            x:Name="ChildrenOver18Picker"
-                                            WidthRequest="100"
-                                            MaxDropDownHeight="200"
-                                            DropDownItemHeight="33"
-                                            HorizontalOptions="Start" />
-                    </Grid>
-
-                    <!-- Clear Button -->
-                    <buttons:SfButton
-                        Style="{StaticResource SfButtonMain}"
-                        Text="Clear Dependents"
-                        Command="{Binding ClearDependentsCommand}"
-                        CornerRadius="8"
-                        Margin="0,10,0,0"
-                        HorizontalOptions="Center" />
-
+        <!-- Results bar: stays on screen while the rest of the page scrolls -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="12,8,12,8">
+            <!-- The three values sit in one row and wrap onto more rows when the font size is turned up -->
+            <FlexLayout Grid.Column="0"
+                        Wrap="Wrap"
+                        Direction="Row"
+                        JustifyContent="SpaceAround"
+                        AlignItems="Center"
+                        AlignContent="Center">
+                <VerticalStackLayout Margin="8,2">
+                    <Label x:Name="CombinedValueLabel"
+                           Text="{Binding CombinedValueText}"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           TextColor="#eb4709"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="Combined"
+                           FontSize="12"
+                           HorizontalTextAlignment="Center" />
                 </VerticalStackLayout>
-            </Frame>
+                <VerticalStackLayout Margin="8,2">
+                    <Label x:Name="CombinedRatingLabel"
+                           Text="{Binding CombinedRatingText}"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           TextColor="#03A305"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="VA Rating"
+                           FontSize="12"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Margin="8,2">
+                    <Label x:Name="CompensationLabel"
+                           Text="{Binding CompensationText}"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           TextColor="#03A305"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="{Binding CompensationCaption}"
+                           FontSize="12"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </FlexLayout>
 
-            <!-- Disability Percentage Buttons -->
-            <Frame BorderColor="LightGray" CornerRadius="8" Padding="15" HasShadow="True">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="Add Disability Percentages" FontSize="20" FontAttributes="Bold" />
-                    <Label Text="Tap percentages to add to your calculation"
-                           FontSize="16" Padding="0,0,0,10" />
+            <!-- Small Disclaimer Button -->
+            <buttons:SfButton Grid.Column="1" x:Name="DisclaimerPopupButton" CornerRadius="20"
+                              Text="!"
+                              FontAttributes="Bold"
+                              FontAutoScalingEnabled="True"
+                              VerticalOptions="Center"
+                              Background="#8a8a8aa6"
+                              HeightRequest="30"
+                              WidthRequest="30"
+                              Clicked="VADisclaimerButton_OnClicked" />
+        </Grid>
+        <BoxView Grid.Row="1" HeightRequest="1" Color="LightGray" />
 
-                    <!-- Buttons Grid for percentages 10-100 -->
-                    <Grid ColumnDefinitions="*, *, *, *, *"
-                          RowDefinitions="Auto, Auto"
-                          ColumnSpacing="8"
-                          RowSpacing="8">
+        <ScrollView Grid.Row="2">
+            <VerticalStackLayout Spacing="25" Padding="20">
 
-                        <!-- First row: 10-50% -->
-                        <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="10%"
-                                          Grid.Row="0" Grid.Column="0"
-                                          Command="{Binding AddPercentCommand}"
-                                          CommandParameter="10"
-                                          BackgroundColor="#0078D7"
-                                          FontSize="16"
-                                          FontAttributes="Bold"
-                                          FontFamily="OpenSansRegular"
-                                          CornerRadius="8" />
+                <!-- Disability Percentage Buttons -->
+                <Frame BorderColor="LightGray" CornerRadius="8" Padding="15" HasShadow="True">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Add Disability Percentages" FontSize="20" FontAttributes="Bold" />
+                        <Label Text="Tap percentages to add to your calculation"
+                               FontSize="16" Padding="0,0,0,10" />
 
-                        <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="20%"
-                                          Grid.Row="0" Grid.Column="1"
-                                          Command="{Binding AddPercentCommand}"
-                                          CommandParameter="20"
-                                          BackgroundColor="#0078D7"
-                                          FontSize="16"
-                                          FontAttributes="Bold"
-                                          FontFamily="OpenSansRegular"
-                                          CornerRadius="8" />
+                        <!-- Buttons Grid for percentages 10-100 -->
+                        <Grid ColumnDefinitions="*, *, *, *, *"
+                              RowDefinitions="Auto, Auto"
+                              ColumnSpacing="8"
+                              RowSpacing="8">
 
-                        <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="30%"
-                                          Grid.Row="0" Grid.Column="2"
-                                          Command="{Binding AddPercentCommand}"
-                                          CommandParameter="30"
-                                          BackgroundColor="#0078D7"
-                                          FontSize="16"
-                                          FontAttributes="Bold"
-                                          FontFamily="OpenSansRegular"
-                                          CornerRadius="8" />
+                            <!-- First row: 10-50% -->
+                            <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="10%"
+                                              Grid.Row="0" Grid.Column="0"
+                                              Command="{Binding AddPercentCommand}"
+                                              CommandParameter="10"
+                                              BackgroundColor="#0078D7"
+                                              FontSize="16"
+                                              FontAttributes="Bold"
+                                              FontFamily="OpenSansRegular"
+                                              CornerRadius="8" />
 
-                        <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="40%"
-                                          Grid.Row="0" Grid.Column="3"
-                                          Command="{Binding AddPercentCommand}"
-                                          CommandParameter="40"
-                                          BackgroundColor="#0078D7"
-                                          FontSize="16"
-                                          FontAttributes="Bold"
-                                          FontFamily="OpenSansRegular"
-                                          CornerRadius="8" />
+                            <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="20%"
+                                              Grid.Row="0" Grid.Column="1"
+                                              Command="{Binding AddPercentCommand}"
+                                              CommandParameter="20"
+                                              BackgroundColor="#0078D7"
+                                              FontSize="16"
+                                              FontAttributes="Bold"
+                                              FontFamily="OpenSansRegular"
+                                              CornerRadius="8" />
 
-                        <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="50%"
-                                          Grid.Row="0" Grid.Column="4"
-                                          Command="{Binding AddPercentCommand}"
-                                          CommandParameter="50"
-                                          BackgroundColor="#0078D7"
-                                          FontSize="16"
-                                          FontAttributes="Bold"
-                                          FontFamily="OpenSansRegular"
-                                          CornerRadius="8" />
+                            <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="30%"
+                                              Grid.Row="0" Grid.Column="2"
+                                              Command="{Binding AddPercentCommand}"
+                                              CommandParameter="30"
+                                              BackgroundColor="#0078D7"
+                                              FontSize="16"
+                                              FontAttributes="Bold"
+                                              FontFamily="OpenSansRegular"
+                                              CornerRadius="8" />
 
-                        <!-- Second row: 60-100% -->
-                        <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="60%"
-                                          Grid.Row="1" Grid.Column="0"
-                                          Command="{Binding AddPercentCommand}"
-                                          CommandParameter="60"
-                                          BackgroundColor="#0078D7"
-                                          FontSize="16"
-                                          FontAttributes="Bold"
-                                          FontFamily="OpenSansRegular"
-                                          CornerRadius="8" />
+                            <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="40%"
+                                              Grid.Row="0" Grid.Column="3"
+                                              Command="{Binding AddPercentCommand}"
+                                              CommandParameter="40"
+                                              BackgroundColor="#0078D7"
+                                              FontSize="16"
+                                              FontAttributes="Bold"
+                                              FontFamily="OpenSansRegular"
+                                              CornerRadius="8" />
 
-                        <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="70%"
-                                          Grid.Row="1" Grid.Column="1"
-                                          Command="{Binding AddPercentCommand}"
-                                          CommandParameter="70"
-                                          BackgroundColor="#0078D7"
-                                          FontSize="16"
-                                          FontAttributes="Bold"
-                                          FontFamily="OpenSansRegular"
-                                          CornerRadius="8" />
+                            <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="50%"
+                                              Grid.Row="0" Grid.Column="4"
+                                              Command="{Binding AddPercentCommand}"
+                                              CommandParameter="50"
+                                              BackgroundColor="#0078D7"
+                                              FontSize="16"
+                                              FontAttributes="Bold"
+                                              FontFamily="OpenSansRegular"
+                                              CornerRadius="8" />
 
-                        <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="80%"
-                                          Grid.Row="1" Grid.Column="2"
-                                          Command="{Binding AddPercentCommand}"
-                                          CommandParameter="80"
-                                          BackgroundColor="#0078D7"
-                                          FontSize="16"
-                                          FontAttributes="Bold"
-                                          CornerRadius="8"
-                                          FontFamily="OpenSansRegular" />
+                            <!-- Second row: 60-100% -->
+                            <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="60%"
+                                              Grid.Row="1" Grid.Column="0"
+                                              Command="{Binding AddPercentCommand}"
+                                              CommandParameter="60"
+                                              BackgroundColor="#0078D7"
+                                              FontSize="16"
+                                              FontAttributes="Bold"
+                                              FontFamily="OpenSansRegular"
+                                              CornerRadius="8" />
 
-                        <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="90%"
-                                          Grid.Row="1" Grid.Column="3"
-                                          Command="{Binding AddPercentCommand}"
-                                          CommandParameter="90"
-                                          BackgroundColor="#0078D7"
-                                          FontSize="16"
-                                          FontAttributes="Bold"
-                                          CornerRadius="8"
-                                          FontFamily="OpenSansRegular" />
+                            <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="70%"
+                                              Grid.Row="1" Grid.Column="1"
+                                              Command="{Binding AddPercentCommand}"
+                                              CommandParameter="70"
+                                              BackgroundColor="#0078D7"
+                                              FontSize="16"
+                                              FontAttributes="Bold"
+                                              FontFamily="OpenSansRegular"
+                                              CornerRadius="8" />
 
-                        <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="100%"
-                                          Grid.Row="1" Grid.Column="4"
-                                          Command="{Binding AddPercentCommand}"
-                                          HorizontalOptions="Fill"
-                                          CommandParameter="100"
-                                          BackgroundColor="#0078D7"
-                                          FontSize="16"
-                                          FontAttributes="Bold"
-                                          Padding="0"
-                                          CornerRadius="8"
-                                          FontFamily="OpenSansRegular" />
-                    </Grid>
+                            <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="80%"
+                                              Grid.Row="1" Grid.Column="2"
+                                              Command="{Binding AddPercentCommand}"
+                                              CommandParameter="80"
+                                              BackgroundColor="#0078D7"
+                                              FontSize="16"
+                                              FontAttributes="Bold"
+                                              CornerRadius="8"
+                                              FontFamily="OpenSansRegular" />
 
-                    <!-- Selected Percentages Display -->
-                    <VerticalStackLayout Spacing="5" Margin="0,0,0,0">
-                        <Label Text="Selected Ratings:"
-                               FontSize="16"
-                               TextColor="Black"
-                               FontAttributes="Bold" />
-                        <ChipControl:SfChipGroup
-                            x:Name="SfChipGroupPercentsContainer"
-                            ItemsSource="{Binding Percents}"
-                            ChipType="Filter"
-                            ChipFontFamily="OpenSansRegular">
-                            <ChipControl:SfChipGroup.ChipLayout>
-                                <FlexLayout
-                                    Wrap="Wrap"
-                                    Direction="Row"
-                                    JustifyContent="Start"
-                                    AlignItems="Start"
-                                    AlignContent="Start" />
-                            </ChipControl:SfChipGroup.ChipLayout>
-                            <ChipControl:SfChipGroup.ItemTemplate>
-                                <DataTemplate x:DataType="local:Percentages">
-                                    <ChipControl:SfChip
-                                        ShowCloseButton="True"
-                                        CloseButtonColor="Red"
-                                        TextColor="Black"
-                                        FontSize="14"
-                                        Text="{Binding Display}"
-                                        FontAttributes="Bold"
-                                        WidthRequest="85"
-                                        CloseButtonClicked="SfChip_OnCloseButtonClicked" />
-                                </DataTemplate>
-                            </ChipControl:SfChipGroup.ItemTemplate>
-                        </ChipControl:SfChipGroup>
-                        <Label x:Name="EmptyPercentagesLabel"
-                               Text="No percentages added yet"
-                               IsVisible="{Binding HasNoPercentages}" />
-                    </VerticalStackLayout>
+                            <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="90%"
+                                              Grid.Row="1" Grid.Column="3"
+                                              Command="{Binding AddPercentCommand}"
+                                              CommandParameter="90"
+                                              BackgroundColor="#0078D7"
+                                              FontSize="16"
+                                              FontAttributes="Bold"
+                                              CornerRadius="8"
+                                              FontFamily="OpenSansRegular" />
 
-                    <!-- Clear All Button -->
+                            <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="100%"
+                                              Grid.Row="1" Grid.Column="4"
+                                              Command="{Binding AddPercentCommand}"
+                                              HorizontalOptions="Fill"
+                                              CommandParameter="100"
+                                              BackgroundColor="#0078D7"
+                                              FontSize="16"
+                                              FontAttributes="Bold"
+                                              Padding="0"
+                                              CornerRadius="8"
+                                              FontFamily="OpenSansRegular" />
+                        </Grid>
+
+                        <!-- Selected Percentages Display -->
+                        <VerticalStackLayout Spacing="5" Margin="0,0,0,0">
+                            <Label Text="Selected Ratings:"
+                                   FontSize="16"
+                                   FontAttributes="Bold" />
+                            <Label Text="Tap a rating to mark it bilateral (B)"
+                                   FontSize="13" />
+                            <ChipControl:SfChipGroup
+                                x:Name="SfChipGroupPercentsContainer"
+                                ItemsSource="{Binding Percents}"
+                                ChipType="Filter"
+                                ChipFontFamily="OpenSansRegular">
+                                <ChipControl:SfChipGroup.ChipLayout>
+                                    <FlexLayout
+                                        Wrap="Wrap"
+                                        Direction="Row"
+                                        JustifyContent="Start"
+                                        AlignItems="Start"
+                                        AlignContent="Start" />
+                                </ChipControl:SfChipGroup.ChipLayout>
+                                <ChipControl:SfChipGroup.ItemTemplate>
+                                    <DataTemplate x:DataType="local:Percentages">
+                                        <ChipControl:SfChip
+                                            ShowCloseButton="True"
+                                            CloseButtonColor="Red"
+                                            TextColor="Black"
+                                            FontSize="14"
+                                            Text="{Binding Display}"
+                                            FontAttributes="Bold"
+                                            WidthRequest="85"
+                                            Clicked="SfChip_OnClicked"
+                                            CloseButtonClicked="SfChip_OnCloseButtonClicked">
+                                            <ChipControl:SfChip.Triggers>
+                                                <DataTrigger TargetType="ChipControl:SfChip"
+                                                             Binding="{Binding IsBilateral}" Value="True">
+                                                    <Setter Property="Background" Value="{StaticResource Secondary}" />
+                                                    <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                                    <Setter Property="StrokeThickness" Value="2" />
+                                                    <Setter Property="WidthRequest" Value="100" />
+                                                </DataTrigger>
+                                            </ChipControl:SfChip.Triggers>
+                                        </ChipControl:SfChip>
+                                    </DataTemplate>
+                                </ChipControl:SfChipGroup.ItemTemplate>
+                            </ChipControl:SfChipGroup>
+                            <Label x:Name="EmptyPercentagesLabel"
+                                   Text="No percentages added yet"
+                                   IsVisible="{Binding HasNoPercentages}" />
+                            <Label x:Name="BilateralLineLabel"
+                                   Text="{Binding BilateralLine}"
+                                   IsVisible="{Binding HasBilateralLine}"
+                                   FontSize="14"
+                                   FontAttributes="Bold" />
+                        </VerticalStackLayout>
+
+                        <!-- Clear All Button -->
                     
-                    <Grid ColumnDefinitions="*,*,*">
-                        <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="Clear Percentages"
-                                          Grid.Column="1"
-                                          Command="{Binding ClearPercentagesCommand}"
-                                          HorizontalOptions="Center"
-                                          CornerRadius="8"
-                                          Margin="0,10,0,0" />
+                        <Grid ColumnDefinitions="*,*,*">
+                            <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="Clear Percentages"
+                                              Grid.Column="1"
+                                              Command="{Binding ClearPercentagesCommand}"
+                                              HorizontalOptions="Center"
+                                              CornerRadius="8"
+                                              Margin="0,10,0,0" />
 
-                        <!-- Small Info Button -->
-                        <buttons:SfButton Grid.Column="2" x:Name="InfoButton" CornerRadius="20"
-                                          Text="?"
-                                          FontAttributes="Bold"
-                                          FontAutoScalingEnabled="True"
-                                          VerticalOptions="End"
-                                          HorizontalOptions="End"
-                                          Background="#8a8a8aa6"
-                                          HeightRequest="30"
-                                          WidthRequest="30"
-                                          Clicked="InfoButton_OnClicked" />
-                    </Grid>
+                            <!-- Small Info Button -->
+                            <buttons:SfButton Grid.Column="2" x:Name="InfoButton" CornerRadius="20"
+                                              Text="?"
+                                              FontAttributes="Bold"
+                                              FontAutoScalingEnabled="True"
+                                              VerticalOptions="End"
+                                              HorizontalOptions="End"
+                                              Background="#8a8a8aa6"
+                                              HeightRequest="30"
+                                              WidthRequest="30"
+                                              Clicked="InfoButton_OnClicked" />
+                        </Grid>
 
-                    <!-- Popup message for VA calculations -->
-                    <SfPopup:SfPopup x:Name="VaMathPopup" AutoSizeMode="Both" AcceptButtonText="Close"
-                                     ShowFooter="True">
-                        <SfPopup:SfPopup.HeaderTemplate>
-                            <DataTemplate>
-                                <Label Text="How The VA Calculates Your Percentage"
-                                       FontAttributes="Bold" TextColor="Black" FontFamily="OpenSansRegular"
-                                       FontSize="20"
-                                       HorizontalTextAlignment="Center"
-                                       Padding="20" VerticalTextAlignment="Center" />
-                            </DataTemplate>
-                        </SfPopup:SfPopup.HeaderTemplate>
-                        <SfPopup:SfPopup.ContentTemplate>
-                            <DataTemplate>
-                                <StackLayout>
-                                    <Label TextColor="Black" Padding="20,10,0,0" FontSize="17" FontAttributes="Bold"
-                                           FontFamily="OpenSansRegular"
-                                           Text='VA ratings are calculated by applying each disability percentage to the remaining "healthy" portion of your health, starting with the highest rating.' />
-                                    <Label TextColor="Black" Padding="20, 20,0,10" FontSize="18"
-                                           FontAttributes="Bold, Italic" FontFamily="OpenSansRegular"
-                                           Text="Here's How It Works:" />
-                                    <Label TextColor="Black" Padding="20, 10" FontSize="16" FontAttributes="Bold"
-                                           FontFamily="OpenSansRegular"
-                                           Text='Sort: Ratings are ordered from highest to lowest.' />
-                                    <Label TextColor="Black" HorizontalTextAlignment="Start" FontSize="12"
-                                           Padding="40,0"
-                                           Text="ex:  50%, 30%, 20%, 20%, 10%, 10%, 10%" />
-                                    <Label TextColor="Black" Padding="20, 20,20,10" FontSize="14"
-                                           HorizontalTextAlignment="Start" FontAttributes="Bold"
-                                           FontFamily="OpenSansRegular"
-                                           Text='Apply Sequentially: Each rating is a percentage of the remaining healthy percentage.' />
-                                    <Label TextColor="Black" Padding="40,0" HorizontalTextAlignment="Start"
-                                           FontSize="12"
-                                           Text='ex: A 50% rating leaves 50% "healthy". A second 50% rating would apply to the remaining 50%, adding 25% (total 75%). As the VA does, the result is rounded to a whole number after each rating is applied.' />
-                                    <Label TextColor="Black" Padding="20, 20,20,10" FontSize="14" FontAttributes="Bold"
-                                           FontFamily="OpenSansRegular"
-                                           Text='Rounded and Capped: The total is rounded up to the nearest 10% and capped at 100%.' />
-                                    <Label TextColor="Black" Padding="40,0" HorizontalTextAlignment="Start"
-                                           FontSize="12"
-                                           Text='Values are rounded up at the midpoint ie... 75% would become 80%. You cannot exceed a 100% combined rating' />
-                                    <Label TextColor="Black" Padding="20,40,20,0" FontSize="16" FontAttributes="Bold"
-                                           FontFamily="OpenSansRegular"
-                                           Text='This method ensures higher ratings impact the total more, while lower ratings progressively affect less of the remaining "healthy" portion.' />
-                                </StackLayout>
-                            </DataTemplate>
-                        </SfPopup:SfPopup.ContentTemplate>
-                    </SfPopup:SfPopup>
-                </VerticalStackLayout>
-            </Frame>
+                        <!-- Popup message for VA calculations -->
+                        <SfPopup:SfPopup x:Name="VaMathPopup" AcceptButtonText="Close"
+                                         ShowFooter="True">
+                            <SfPopup:SfPopup.HeaderTemplate>
+                                <DataTemplate>
+                                    <Label Text="How The VA Calculates Your Percentage"
+                                           FontAttributes="Bold" TextColor="Black" FontFamily="OpenSansRegular"
+                                           FontSize="17"
+                                           FontAutoScalingEnabled="False"
+                                           LineBreakMode="WordWrap"
+                                           HorizontalTextAlignment="Center"
+                                           Padding="12,8" VerticalTextAlignment="Center" />
+                                </DataTemplate>
+                            </SfPopup:SfPopup.HeaderTemplate>
+                            <SfPopup:SfPopup.ContentTemplate>
+                                <DataTemplate>
+                                    <!-- The text is longer than a small screen, so it scrolls and the Close button stays reachable -->
+                                    <ScrollView>
+                                    <StackLayout>
+                                        <Label TextColor="Black" Padding="20,10,0,0" FontSize="17" FontAttributes="Bold"
+                                               FontFamily="OpenSansRegular"
+                                               Text='VA ratings are calculated by applying each disability percentage to the remaining "healthy" portion of your health, starting with the highest rating.' />
+                                        <Label TextColor="Black" Padding="20, 20,0,10" FontSize="18"
+                                               FontAttributes="Bold, Italic" FontFamily="OpenSansRegular"
+                                               Text="Here's How It Works:" />
+                                        <Label TextColor="Black" Padding="20, 10" FontSize="16" FontAttributes="Bold"
+                                               FontFamily="OpenSansRegular"
+                                               Text='Sort: Ratings are ordered from highest to lowest.' />
+                                        <Label TextColor="Black" HorizontalTextAlignment="Start" FontSize="12"
+                                               Padding="40,0"
+                                               Text="ex:  50%, 30%, 20%, 20%, 10%, 10%, 10%" />
+                                        <Label TextColor="Black" Padding="20, 20,20,10" FontSize="14"
+                                               HorizontalTextAlignment="Start" FontAttributes="Bold"
+                                               FontFamily="OpenSansRegular"
+                                               Text='Apply Sequentially: Each rating is a percentage of the remaining healthy percentage.' />
+                                        <Label TextColor="Black" Padding="40,0" HorizontalTextAlignment="Start"
+                                               FontSize="12"
+                                               Text='ex: A 50% rating leaves 50% "healthy". A second 50% rating would apply to the remaining 50%, adding 25% (total 75%). As the VA does, the result is rounded to a whole number after each rating is applied.' />
+                                        <Label TextColor="Black" Padding="20, 20,20,10" FontSize="14" FontAttributes="Bold"
+                                               FontFamily="OpenSansRegular"
+                                               Text='Rounded and Capped: The total is rounded up to the nearest 10% and capped at 100%.' />
+                                        <Label TextColor="Black" Padding="40,0" HorizontalTextAlignment="Start"
+                                               FontSize="12"
+                                               Text='Values are rounded up at the midpoint ie... 75% would become 80%. You cannot exceed a 100% combined rating' />
+                                        <Label TextColor="Black" Padding="20, 20,20,10" FontSize="14" FontAttributes="Bold"
+                                               FontFamily="OpenSansRegular"
+                                               Text='Bilateral Factor: Tap a selected rating to mark it bilateral (B).' />
+                                        <Label TextColor="Black" Padding="40,0" HorizontalTextAlignment="Start"
+                                               FontSize="12"
+                                               Text='The VA treats disabilities as bilateral when both arms, both legs, or paired skeletal muscles are affected, with a rating of 10% or more on each side. The marked ratings are combined, 10% of that value is added, and the result counts as one rating. ex: 10% and 10% combine to 19; 19 + 1.9 = 21. If your rating would be higher without the factor, the VA leaves it out.' />
+                                        <Label TextColor="Black" Padding="20,40,20,0" FontSize="16" FontAttributes="Bold"
+                                               FontFamily="OpenSansRegular"
+                                               Text='This method ensures higher ratings impact the total more, while lower ratings progressively affect less of the remaining "healthy" portion.' />
+                                    </StackLayout>
+                                    </ScrollView>
+                                </DataTemplate>
+                            </SfPopup:SfPopup.ContentTemplate>
+                        </SfPopup:SfPopup>
 
-            <!-- Results Section -->
-            <Frame BorderColor="LightGray" CornerRadius="8" Padding="15" HasShadow="True">
-                <VerticalStackLayout Spacing="15">
-                    <Grid ColumnDefinitions="Auto,*,Auto">
-
-                        <!-- Results Label -->
-                        <Label Grid.Column="0" Text="Results" FontSize="20" FontAttributes="Bold"
-                               VerticalOptions="Center" />
-
-                        <!-- Small Disclaimer Button -->
-                        <buttons:SfButton Grid.Column="2" x:Name="DisclaimerPopupButton" CornerRadius="20"
-                                          Text="!"
-                                          FontAttributes="Bold"
-                                          FontAutoScalingEnabled="True"
-                                          VerticalOptions="Center"
-                                          Background="#8a8a8aa6"
-                                          HeightRequest="30"
-                                          WidthRequest="30"
-                                          Clicked="VADisclaimerButton_OnClicked" />
-                    </Grid>
-
-                    <!-- Popup message for VA calculations -->
-                    <SfPopup:SfPopup x:Name="DisclaimerPopup" AutoSizeMode="Both" AcceptButtonText="Close"
-                                     ShowFooter="True">
-                        <SfPopup:SfPopup.HeaderTemplate>
-                            <DataTemplate>
-                                <Label Text="Disclaimer"
-                                       FontAttributes="Bold" TextColor="Black" FontFamily="OpenSansRegular"
-                                       FontSize="20"
-                                       HorizontalTextAlignment="Center"
-                                       Padding="20" VerticalTextAlignment="Center" />
-                            </DataTemplate>
-                        </SfPopup:SfPopup.HeaderTemplate>
-                        <SfPopup:SfPopup.ContentTemplate>
-                            <DataTemplate>
-                                <StackLayout>
-                                    <Label
-                                        Text="This application is not affiliated with or endorsed by the U.S. Department of Veterans Affairs (VA). The calculations provided are estimates only and should not be considered official or definitive. Actual VA combined disability ratings may differ from the calculated results. For accurate benefit information, consult the official VA.gov website or a VA-accredited representative."
-                                        FontSize="16"
-                                        TextColor="#6C757D"
-                                        FontAttributes="Italic, Bold"
+                        <!-- Disclaimer popup, opened from the results bar -->
+                        <SfPopup:SfPopup x:Name="DisclaimerPopup" AutoSizeMode="Both" AcceptButtonText="Close"
+                                         ShowFooter="True">
+                            <SfPopup:SfPopup.HeaderTemplate>
+                                <DataTemplate>
+                                    <Label Text="Disclaimer"
+                                           FontAttributes="Bold" TextColor="Black" FontFamily="OpenSansRegular"
+                                           FontSize="20"
+                                           HorizontalTextAlignment="Center"
+                                           Padding="20" VerticalTextAlignment="Center" />
+                                </DataTemplate>
+                            </SfPopup:SfPopup.HeaderTemplate>
+                            <SfPopup:SfPopup.ContentTemplate>
+                                <DataTemplate>
+                                    <StackLayout>
+                                        <Label
+                                            Text="This application is not affiliated with or endorsed by the U.S. Department of Veterans Affairs (VA). The calculations provided are estimates only and should not be considered official or definitive. Actual VA combined disability ratings may differ from the calculated results. For accurate benefit information, consult the official VA.gov website or a VA-accredited representative."
+                                            FontSize="16"
+                                            TextColor="#6C757D"
+                                            FontAttributes="Italic, Bold"
                                         
-                                        LineBreakMode="WordWrap"
-                                        HorizontalTextAlignment="Center"
-                                        MaximumWidthRequest="400" />
-                                    <buttons:SfButton
-                                        Text="Visit VA.gov for Official Information"
-                                        Style="{StaticResource SfButtonMain}"
-                                        Clicked="ButtonBase_OnClicked"
-                                        CornerRadius="8"
-                                        Margin="0,40,0,0"
-                                        HorizontalOptions="Center" />
-                                </StackLayout>
-                            </DataTemplate>
-                        </SfPopup:SfPopup.ContentTemplate>
-                    </SfPopup:SfPopup>
+                                            LineBreakMode="WordWrap"
+                                            HorizontalTextAlignment="Center"
+                                            MaximumWidthRequest="400" />
+                                        <buttons:SfButton
+                                            Text="Visit VA.gov for Official Information"
+                                            Style="{StaticResource SfButtonMain}"
+                                            Clicked="ButtonBase_OnClicked"
+                                            CornerRadius="8"
+                                            Margin="0,40,0,0"
+                                            HorizontalOptions="Center" />
+                                    </StackLayout>
+                                </DataTemplate>
+                            </SfPopup:SfPopup.ContentTemplate>
+                        </SfPopup:SfPopup>
+                    </VerticalStackLayout>
+                </Frame>
 
-                    <Grid ColumnDefinitions="Auto, *" RowDefinitions="Auto, Auto, Auto" ColumnSpacing="15" RowSpacing="15">
-                        
-                        <Label Text="Running Percentage"
-                               Grid.Row="0" Grid.Column="0"
-                               FontSize="16"
-                               VerticalOptions="Center" />
-                        <Label x:Name="CombinedValueLabel"
-                               Text="{Binding CombinedValueText}"
-                               Grid.Row="0" Grid.Column="1"
-                               FontSize="20"
-                               FontAttributes="Bold"
-                               TextColor="#eb4709"
-                               VerticalOptions="Center" />
+                <!-- Dependent Information -->
+                <Frame BorderColor="LightGray" CornerRadius="8" Padding="10" HasShadow="True">
+                    <VerticalStackLayout Spacing="10">
+                        <!-- Grid for input fields -->
+                        <Grid
+                            RowSpacing="10"
+                            ColumnSpacing="16"
+                            Padding="0"
+                            ColumnDefinitions="Auto,*,Auto"
+                            RowDefinitions="Auto,Auto,Auto,Auto,Auto">
 
-                        <!-- Combined Rating -->
-                        <Label Text="VA Combined Rating:"
-                               Grid.Row="1" Grid.Column="0"
-                               FontSize="16"
-                               VerticalOptions="Center" />
-                        <Label x:Name="CombinedRatingLabel"
-                               Text="{Binding CombinedRatingText}"
-                               Grid.Row="1" Grid.Column="1"
-                               FontSize="20"
-                               FontAttributes="Bold"
-                               TextColor="#03A305"
-                               VerticalOptions="Center" />
+                            <!-- Section header -->
+                            <Label Grid.Row="0" Grid.ColumnSpan="3"
+                                   Text="Dependent Information"
+                                   FontSize="20"
+                                   FontAttributes="Bold" />
 
-                        <!-- Compensation Amount -->
-                        <Label Text="Monthly Compensation:"
-                               Grid.Row="2" Grid.Column="0"
-                               FontSize="16"
-                               VerticalOptions="Center" />
-                        <Label x:Name="CompensationLabel"
-                               Text="{Binding CompensationText}"
-                               Grid.Row="2" Grid.Column="1"
-                               FontSize="20"
-                               FontAttributes="Bold"
-                               TextColor="#03A305"
-                               VerticalOptions="Center" />
-                    </Grid>
-                </VerticalStackLayout>
-            </Frame>
-            <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="Knight's Tour Game"
-                              Clicked="GoToKnightTour_OnClicked"
-                              HorizontalOptions="Center"
-                              CornerRadius="8"
-                              Margin="0,20,0,0" />
-            
-        </VerticalStackLayout>
-    </ScrollView>
+                            <!-- Married Toggle -->
+                            <Label Grid.Row="1" Grid.Column="0"
+                                   Text="Married:" VerticalOptions="Center" HorizontalOptions="Start" />
+                            <SfSwitch:SfSwitch Grid.Row="1" Grid.Column="1"
+                                               IsOn="{Binding IsMarried}"
+                                               x:Name="MarriedSwitch"
+                                               HorizontalOptions="Start" />
+
+                            <!-- Parents Picker -->
+                            <Label Grid.Row="2" Grid.Column="0"
+                                   Text="Parents:" VerticalOptions="Center" HorizontalOptions="Start" />
+                            <SfCombo:SfComboBox Grid.Row="2" Grid.Column="1"
+                                                ItemsSource="{Binding ParentCount}"
+                                                SelectedItem="{Binding SelectedNumberOfParents}"
+                                                Stroke="{AppThemeBinding Dark={StaticResource WhiteSmoke}}"
+                                                DropDownIconColor="{AppThemeBinding Dark={StaticResource WhiteSmoke}, Light={StaticResource Black}}"
+                                                TextColor="{AppThemeBinding Dark={StaticResource WhiteSmoke}}"
+                                                BackgroundColor="Transparent"
+                                                x:Name="ParentsPicker"
+                                                WidthRequest="100"
+                                                DropDownItemHeight="33"
+                                                HorizontalOptions="Start" />
+
+                            <!-- Children Under 18 Dropdown -->
+                            <Label Grid.Row="3" Grid.Column="0"
+                                   Text="Children Under 18:" VerticalOptions="Center" HorizontalOptions="Start" />
+                            <SfCombo:SfComboBox Grid.Row="3" Grid.Column="1"
+                                                ItemsSource="{Binding ChildUnder18Count}"
+                                                SelectedItem="{Binding SelectedNumberOfChildUnder18}"
+                                                x:Name="ChildrenUnder18Picker"
+                                                BackgroundColor="Transparent"
+                                                Stroke="{AppThemeBinding Dark={StaticResource WhiteSmoke}, Light={StaticResource Black}}"
+                                                DropDownIconColor="{AppThemeBinding Dark={StaticResource WhiteSmoke}, Light={StaticResource Black}}"
+                                                TextColor="{AppThemeBinding Dark={StaticResource WhiteSmoke}, Light={StaticResource Black}}"
+                                                WidthRequest="100"
+                                                MaxDropDownHeight="200"
+                                                DropDownItemHeight="33"
+                                                HorizontalOptions="Start" />
+
+                            <!-- Children Over 18 in School Dropdown -->
+                            <Label Grid.Row="4" Grid.Column="0"
+                                   Text="Children Over 18 in School:" VerticalOptions="Center" HorizontalOptions="End" />
+                            <SfCombo:SfComboBox Grid.Row="4" Grid.Column="1"
+                                                ItemsSource="{Binding ChildOver18InSchoolCount}"
+                                                SelectedItem="{Binding SelectedNumberOfChildrenOver18InSchool}"
+                                                BackgroundColor="Transparent"
+                                                Stroke="{AppThemeBinding Dark={StaticResource WhiteSmoke}, Light={StaticResource Black}}"
+                                                DropDownIconColor="{AppThemeBinding Dark={StaticResource WhiteSmoke}, Light={StaticResource Black}}"
+                                                TextColor="{AppThemeBinding Dark={StaticResource WhiteSmoke}, Light={StaticResource Black}}"
+                                                x:Name="ChildrenOver18Picker"
+                                                WidthRequest="100"
+                                                MaxDropDownHeight="200"
+                                                DropDownItemHeight="33"
+                                                HorizontalOptions="Start" />
+                        </Grid>
+
+                        <!-- Clear Button -->
+                        <buttons:SfButton
+                            Style="{StaticResource SfButtonMain}"
+                            Text="Clear Dependents"
+                            Command="{Binding ClearDependentsCommand}"
+                            CornerRadius="8"
+                            Margin="0,10,0,0"
+                            HorizontalOptions="Center" />
+
+                    </VerticalStackLayout>
+                </Frame>
+
+                <buttons:SfButton Style="{StaticResource SfButtonMain}" Text="Knight's Tour Game"
+                                  Clicked="GoToKnightTour_OnClicked"
+                                  HorizontalOptions="Center"
+                                  CornerRadius="8"
+                                  Margin="0,20,0,0" />
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
 </ContentPage>

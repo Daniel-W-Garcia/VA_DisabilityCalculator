@@ -8,6 +8,8 @@ In addition to the calculator, the app also includes a Knight’s Tour game feat
 
 ### VA Disability Calculator
 - Combine multiple disability percentages into a single rounded combined rating
+- Mark ratings as bilateral to apply the VA bilateral factor
+- Combined value, VA rating and monthly amount stay visible while you scroll
 - Estimate compensation based on:
   - marital status
   - number of parents
@@ -25,6 +27,8 @@ In addition to the calculator, the app also includes a Knight’s Tour game feat
 ## How It Works
 
 The calculator logic combines disability ratings by sorting them from highest to lowest, applying each percentage against the remaining non-disabled portion and rounding to a whole number after each step (as 38 CFR 4.25 does), then rounding the final result to the nearest 10%, capped at 100%.
+
+Ratings marked bilateral (both arms, both legs or paired skeletal muscles) follow 38 CFR 4.26: they are combined, 10% of that value is added and rounded to a whole number, and the result counts as one rating among the others. If the final rating would be higher with some of them left out of that calculation, they are left out, as paragraph (d) of the regulation requires.
 
 Compensation is then calculated using the combined rating and dependent information through a database-backed lookup.
 

@@ -98,6 +98,22 @@ public class CalculationViewModel : INotifyPropertyChanged
     
     public string CombinedRatingText => CombinedRating.HasValue ? $"{CombinedRating}%" : "--%";
 
+    private string _bilateralLine = "";
+
+    /// <summary>What the bilateral factor did, shown under the rating chips. Empty when no rating is marked.</summary>
+    public string BilateralLine
+    {
+        get => _bilateralLine;
+        set
+        {
+            _bilateralLine = value;
+            OnPropertyChanged("BilateralLine");
+            OnPropertyChanged("HasBilateralLine");
+        }
+    }
+
+    public bool HasBilateralLine => BilateralLine.Length > 0;
+
     private float _compensation;
     public float Compensation
     {
@@ -107,9 +123,14 @@ public class CalculationViewModel : INotifyPropertyChanged
             _compensation = value;
             OnPropertyChanged("Compensation");
             OnPropertyChanged("CompensationText");
+            OnPropertyChanged("CompensationCaption");
         }
     }
-    public string CompensationText => Compensation >= 0 ? Compensation.ToString("C") : "Rate not available";
+
+    // A negative amount means the rate could not be read. The results bar is too narrow for a sentence
+    // in its large type at big font sizes, so the amount shows "--" and the caption carries the message.
+    public string CompensationText => Compensation >= 0 ? Compensation.ToString("C") : "--";
+    public string CompensationCaption => Compensation >= 0 ? "Monthly" : "Rate not available";
 
     private bool _isMarried;
     public bool IsMarried
@@ -200,6 +221,13 @@ public class CalculationViewModel : INotifyPropertyChanged
         UpdateCalculation(); 
     }
 
+    /// <summary>Marks or unmarks a rating as bilateral and recalculates.</summary>
+    public void ToggleBilateral(Percentages rating)
+    {
+        rating.IsBilateral = !rating.IsBilateral;
+        UpdateCalculation();
+    }
+
     private void ClearPercentages()
     {
         Percents.Clear();
@@ -223,13 +251,16 @@ public class CalculationViewModel : INotifyPropertyChanged
             _compensationLookup.Supersede();
             CombinedValue = null;
             CombinedRating = null;
+            BilateralLine = "";
             Compensation = 0;
             return;
         }
 
-        List<int> percentages = Percents.Select(p => p.Value).ToList();
+        List<int> bilateralRatings = Percents.Where(p => p.IsBilateral).Select(p => p.Value).ToList();
+        List<int> otherRatings = Percents.Where(p => !p.IsBilateral).Select(p => p.Value).ToList();
 
-        int combinedValue = RatingCombiner.Combine(percentages);
+        BilateralResult bilateral = RatingCombiner.CombineWithBilateral(otherRatings, bilateralRatings);
+        int combinedValue = bilateral.Combined;
         int combinedRating = RatingCombiner.ToFinalRating(combinedValue);
 
         int childrenUnder18 = SelectedNumberOfChildUnder18?.Value ?? 0;
@@ -252,6 +283,7 @@ public class CalculationViewModel : INotifyPropertyChanged
 
         CombinedValue = combinedValue;
         CombinedRating = combinedRating;
+        BilateralLine = BilateralSummary.Describe(bilateral, bilateralRatings.Count);
 
         // Null means a newer calculation started while this one was waiting; that one owns the screen.
         float? compensation = await _compensationLookup.GetAsync(veteran);

@@ -6,6 +6,7 @@ namespace VACalculatorApp
     public class Percentages : INotifyPropertyChanged
     {
         private int _value;
+        private bool _isBilateral;
         private string _display = "0%";
 
         public int Value
@@ -16,11 +17,28 @@ namespace VACalculatorApp
                 if (_value != value)
                 {
                     _value = value;
-                    Display = $"{_value}%";
+                    UpdateDisplay();
                     OnPropertyChanged("Value");
                 }
             }
         }
+
+        /// <summary>Marked by the user as a bilateral disability (38 CFR 4.26).</summary>
+        public bool IsBilateral
+        {
+            get => _isBilateral;
+            set
+            {
+                if (_isBilateral != value)
+                {
+                    _isBilateral = value;
+                    UpdateDisplay();
+                    OnPropertyChanged("IsBilateral");
+                }
+            }
+        }
+
+        private void UpdateDisplay() => Display = _isBilateral ? $"{_value}% B" : $"{_value}%";
 
         public string Display
         {
