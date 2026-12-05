@@ -69,6 +69,10 @@ public static class RatingCombiner
         BilateralResult allInGroup = Arrange(others, eligible, []);
         int finalWithAllInGroup = ToFinalRating(allInGroup.Combined);
 
+        // Nothing beats 100, so there is nothing to search for. This also keeps the search below small:
+        // it only runs when the ratings are few enough to combine to less than 100.
+        if (finalWithAllInGroup == 100) return allInGroup;
+
         // 4.26(d): another arrangement is used only if it raises the final rating.
         BilateralResult? better = null;
         foreach (var (inGroup, leftOut) in OtherArrangements(eligible))

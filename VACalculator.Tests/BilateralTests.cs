@@ -168,6 +168,34 @@ public class BilateralTests
     }
 
     [Fact]
+    public void Many_different_marked_ratings_are_answered_at_once()
+    {
+        // Four of each rating from 10 to 100: the number of ways to leave ratings out grows with every distinct value.
+        int[] marked = Enumerable.Range(1, 10).SelectMany(tens => Enumerable.Repeat(tens * 10, 4)).ToArray();
+
+        var watch = Stopwatch.StartNew();
+        var result = Bilateral([], marked);
+        watch.Stop();
+
+        Assert.Equal(100, result.Combined);
+        Assert.True(result.FactorApplied);
+        Assert.True(watch.ElapsedMilliseconds < 1000, $"took {watch.ElapsedMilliseconds} ms");
+    }
+
+    [Fact]
+    public void When_several_ways_reach_the_highest_rating_the_one_keeping_the_most_ratings_in_the_group_is_used()
+    {
+        // All three in the group: 94 (90%). None in the group: 96 (100%). 30 and 10 in the group: 95 (100%).
+        // Both of the last two reach 100%, so the factor stays on as many ratings as possible.
+        var result = Bilateral([80, 40, 20], [30, 10, 10]);
+
+        Assert.Equal(95, result.Combined);
+        Assert.True(result.FactorApplied);
+        Assert.Equal([30, 10], result.InGroup);
+        Assert.Equal([10], result.LeftOut);
+    }
+
+    [Fact]
     public void Ratings_outside_0_to_100_are_rejected()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => Bilateral([50], [110]));
