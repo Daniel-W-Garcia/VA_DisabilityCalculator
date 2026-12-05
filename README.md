@@ -44,8 +44,8 @@ To build and run this project, you should have:
 ### Clone the Repository
 
 ```bash
-git clone https://github.com/Daniel-W-Garcia/VACalculator.git
-cd VACalculator
+git clone https://github.com/Daniel-W-Garcia/VA_DisabilityCalculator.git
+cd VA_DisabilityCalculator
 ```
 
 ### Open the Project
@@ -62,6 +62,16 @@ From Visual Studio:
 1. Select your target platform
 2. Choose an emulator, simulator, or local machine
 3. Build and run the project
+
+### Run the Tests
+
+The rating math is checked against every cell of VA's Combined Ratings Table (38 CFR 4.25, Table I). The tests need only the .NET SDK, not the MAUI workload:
+
+```bash
+dotnet test VACalculator.Tests
+```
+
+`./publish-android.sh` runs them before it builds the signed release bundle.
 
 ## Usage
 

@@ -394,8 +394,8 @@
                                Grid.Row="0" Grid.Column="0"
                                FontSize="16"
                                VerticalOptions="Center" />
-                        <Label x:Name="UnroundedRatingLabel"
-                               Text="{Binding UnroundedRatingText}"
+                        <Label x:Name="CombinedValueLabel"
+                               Text="{Binding CombinedValueText}"
                                Grid.Row="0" Grid.Column="1"
                                FontSize="20"
                                FontAttributes="Bold"

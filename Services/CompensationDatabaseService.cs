@@ -15,7 +15,16 @@ public class CompensationDatabaseService
 
     private Task? _initTask;
 
-    private Task Init() => _initTask ??= InitCore();
+    private Task Init()
+    {
+        // A failed attempt is not kept, so the next lookup tries again instead of failing until the app restarts.
+        if (_initTask is null || _initTask.IsFaulted)
+        {
+            _initTask = InitCore();
+        }
+
+        return _initTask;
+    }
 
     private async Task InitCore()
     {

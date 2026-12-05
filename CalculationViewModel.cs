@@ -70,19 +70,19 @@ public class CalculationViewModel : INotifyPropertyChanged
         }
     }
     
-    private int? _unroundedRating; // VA combined value before it is converted to a multiple of 10
-    public int? UnroundedRating
+    private int? _combinedValue; // VA combined value before it is converted to a multiple of 10
+    public int? CombinedValue
     {
-        get => _unroundedRating;
+        get => _combinedValue;
         set 
         { 
-            _unroundedRating = value; 
-            OnPropertyChanged("UnroundedRating"); 
-            OnPropertyChanged("UnroundedRatingText");
+            _combinedValue = value; 
+            OnPropertyChanged("CombinedValue"); 
+            OnPropertyChanged("CombinedValueText");
         }
     }
 
-    public string UnroundedRatingText => UnroundedRating.HasValue ? $"{UnroundedRating}%" : "--%";
+    public string CombinedValueText => CombinedValue.HasValue ? $"{CombinedValue}%" : "--%";
 
     private int? _combinedRating; //nullable IOT use HasValue in text output of CombinedRatingText
     public int? CombinedRating
@@ -221,7 +221,7 @@ public class CalculationViewModel : INotifyPropertyChanged
         {
             // A lookup still waiting on the database must not write its amount over the cleared screen.
             _compensationLookup.Supersede();
-            UnroundedRating = null;
+            CombinedValue = null;
             CombinedRating = null;
             Compensation = 0;
             return;
@@ -250,7 +250,7 @@ public class CalculationViewModel : INotifyPropertyChanged
             SpouseReceivingAidAndAttendance = false
         };
 
-        UnroundedRating = combinedValue;
+        CombinedValue = combinedValue;
         CombinedRating = combinedRating;
 
         // Null means a newer calculation started while this one was waiting; that one owns the screen.

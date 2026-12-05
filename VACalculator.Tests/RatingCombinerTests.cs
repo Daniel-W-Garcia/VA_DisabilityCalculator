@@ -53,8 +53,8 @@ public class RatingCombinerTests
         => Assert.Throws<ArgumentOutOfRangeException>(() => RatingCombiner.Combine(new[] { 50, bad }));
 
     [Fact]
-    public void Twenty_ten_percent_ratings_stay_at_or_below_100()
-        => Assert.InRange(RatingCombiner.Combine(Enumerable.Repeat(10, 20)), 0, 100);
+    public void Twenty_ten_percent_ratings_combine_to_88()
+        => Assert.Equal(88, RatingCombiner.Combine(Enumerable.Repeat(10, 20)));
 
     [Theory]
     [InlineData(0, true)]
