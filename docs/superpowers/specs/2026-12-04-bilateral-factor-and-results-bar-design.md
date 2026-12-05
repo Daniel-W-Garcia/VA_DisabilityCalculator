@@ -1,6 +1,6 @@
 # Bilateral factor and a results bar that stays on screen (v2.2)
 
-Status: awaiting approval
+Status: approved 2026-12-04
 Date: 2026-12-04
 
 ## Why
