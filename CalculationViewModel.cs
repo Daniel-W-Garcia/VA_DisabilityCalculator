@@ -17,6 +17,8 @@ public class CalculationViewModel : INotifyPropertyChanged
     public ObservableCollection<DependentOption> ChildUnder18Count { get; } = new();
     public ObservableCollection<DependentOption> ChildOver18InSchoolCount { get; } = new();
     
+    private readonly LatestCompensationLookup _compensationLookup = new(CalculateRate.CalculateTotalCompensation);
+
     private ObservableCollection<Percentages> _percents = new();
     public bool HasNoPercentages => Percents == null || Percents.Count == 0;
 
@@ -162,7 +164,7 @@ public class CalculationViewModel : INotifyPropertyChanged
     }
     private void AddPercentageFromString(string percentStr)
     {
-        if (int.TryParse(percentStr, out int percentage))
+        if (int.TryParse(percentStr, out int percentage) && RatingCombiner.IsValidRating(percentage))
         {
             AddPercentage(percentage);
         }
@@ -215,48 +217,47 @@ public class CalculationViewModel : INotifyPropertyChanged
     }
     public async void UpdateCalculation()
     {
-        try
+        if (Percents.Count == 0)
         {
-            if (Percents.Count > 0)
-            {
-                List<int> percentages = Percents.Select(p => p.Value).ToList();
-                
-                int combinedValue = RatingCombiner.Combine(percentages);
-                int combinedRating = RatingCombiner.ToFinalRating(combinedValue);
-                
-                UnroundedRating = combinedValue;
-
-                int childrenUnder18 = SelectedNumberOfChildUnder18?.Value ?? 0;
-                int childrenOver18 = SelectedNumberOfChildrenOver18InSchool?.Value ?? 0;
-
-                int childrenBasic = childrenUnder18 > 0 || childrenOver18 > 0 ? 1 : 0;
-                int additionalChildrenUnder18 = childrenBasic > 0 ? childrenUnder18 - 1 : 0;
-                if (additionalChildrenUnder18 < 0) additionalChildrenUnder18 = 0;
-
-                var veteran = new Veteran
-                {
-                    DisabilityPercentage = combinedRating,
-                    IsMarried = IsMarried,
-                    ParentCount = SelectedNumberOfParents?.Value ?? 0,
-                    ChildrenUnder18Count = childrenBasic,
-                    ChildrenOver18InSchoolCount = childrenOver18,
-                    AdditionalChildrenUnder18Count = additionalChildrenUnder18,
-                    SpouseReceivingAidAndAttendance = false
-                };
-
-                CombinedRating = combinedRating;
-                Compensation = await CalculateRate.CalculateTotalCompensation(veteran);
-            }
-            else
-            {
-                UnroundedRating = null;
-                CombinedRating = null;
-                Compensation = 0;
-            }
+            // A lookup still waiting on the database must not write its amount over the cleared screen.
+            _compensationLookup.Supersede();
+            UnroundedRating = null;
+            CombinedRating = null;
+            Compensation = 0;
+            return;
         }
-        catch (Exception e)
+
+        List<int> percentages = Percents.Select(p => p.Value).ToList();
+
+        int combinedValue = RatingCombiner.Combine(percentages);
+        int combinedRating = RatingCombiner.ToFinalRating(combinedValue);
+
+        int childrenUnder18 = SelectedNumberOfChildUnder18?.Value ?? 0;
+        int childrenOver18 = SelectedNumberOfChildrenOver18InSchool?.Value ?? 0;
+
+        int childrenBasic = childrenUnder18 > 0 || childrenOver18 > 0 ? 1 : 0;
+        int additionalChildrenUnder18 = childrenBasic > 0 ? childrenUnder18 - 1 : 0;
+        if (additionalChildrenUnder18 < 0) additionalChildrenUnder18 = 0;
+
+        var veteran = new Veteran
         {
-            throw; // TODO handle exception
+            DisabilityPercentage = combinedRating,
+            IsMarried = IsMarried,
+            ParentCount = SelectedNumberOfParents?.Value ?? 0,
+            ChildrenUnder18Count = childrenBasic,
+            ChildrenOver18InSchoolCount = childrenOver18,
+            AdditionalChildrenUnder18Count = additionalChildrenUnder18,
+            SpouseReceivingAidAndAttendance = false
+        };
+
+        UnroundedRating = combinedValue;
+        CombinedRating = combinedRating;
+
+        // Null means a newer calculation started while this one was waiting; that one owns the screen.
+        float? compensation = await _compensationLookup.GetAsync(veteran);
+        if (compensation.HasValue)
+        {
+            Compensation = compensation.Value;
         }
     }
 }

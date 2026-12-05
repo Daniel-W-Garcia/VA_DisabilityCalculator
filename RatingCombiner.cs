@@ -7,6 +7,9 @@ namespace VACalculatorApp;
 /// </summary>
 public static class RatingCombiner
 {
+    /// <summary>A single disability rating is a percentage from 0 to 100.</summary>
+    public static bool IsValidRating(int rating) => rating >= 0 && rating <= 100;
+
     /// <summary>The combined value before it is converted to a multiple of 10 (for example 75).</summary>
     public static int Combine(IEnumerable<int> ratings)
     {
@@ -14,7 +17,7 @@ public static class RatingCombiner
 
         foreach (int rating in sorted)
         {
-            if (rating < 0 || rating > 100)
+            if (!IsValidRating(rating))
                 throw new ArgumentOutOfRangeException(nameof(ratings), rating, "A disability rating must be between 0 and 100.");
         }
 

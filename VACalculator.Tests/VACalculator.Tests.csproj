@@ -17,9 +17,11 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
-  <!-- The math under test is compiled straight from the app's source file, so these tests never need the Android workload. -->
+  <!-- The code under test is compiled straight from the app's source files, so these tests never need the Android workload. -->
   <ItemGroup>
     <Compile Include="..\RatingCombiner.cs" Link="RatingCombiner.cs" />
+    <Compile Include="..\LatestCompensationLookup.cs" Link="LatestCompensationLookup.cs" />
+    <Compile Include="..\Veteran.cs" Link="Veteran.cs" />
   </ItemGroup>
 
   <!-- VA's Combined Ratings Table (38 CFR 4.25, Table I), used to check every cell against RatingCombiner. -->

@@ -55,4 +55,16 @@ public class RatingCombinerTests
     [Fact]
     public void Twenty_ten_percent_ratings_stay_at_or_below_100()
         => Assert.InRange(RatingCombiner.Combine(Enumerable.Repeat(10, 20)), 0, 100);
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(10, true)]
+    [InlineData(100, true)]
+    [InlineData(-10, false)]
+    [InlineData(101, false)]
+    [InlineData(110, false)]
+    public void IsValidRating_accepts_only_0_to_100(int rating, bool expected)
+    {
+        Assert.Equal(expected, RatingCombiner.IsValidRating(rating));
+    }
 }
