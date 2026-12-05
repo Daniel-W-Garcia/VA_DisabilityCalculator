@@ -12,16 +12,21 @@
                              BindableLayout.ItemsSource="{x:Static local:GameCatalog.Games}">
             <BindableLayout.ItemTemplate>
                 <DataTemplate x:DataType="local:GameInfo">
-                    <Frame BorderColor="LightGray" CornerRadius="8" Padding="15" HasShadow="True"
-                           SemanticProperties.Description="{Binding SpokenDescription}"
-                           SemanticProperties.Hint="Opens the game">
-                        <Frame.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="Game_OnTapped" CommandParameter="{Binding .}" />
-                        </Frame.GestureRecognizers>
-                        <VerticalStackLayout Spacing="6">
-                            <Label Text="{Binding Name}" FontSize="20" FontAttributes="Bold" LineBreakMode="WordWrap" />
-                            <Label Text="{Binding Description}" FontSize="16" LineBreakMode="WordWrap" />
-                        </VerticalStackLayout>
+                    <Frame BorderColor="LightGray" CornerRadius="8" Padding="0" HasShadow="True">
+                        <Grid>
+                            <VerticalStackLayout Spacing="6" Margin="15">
+                                <Label Text="{Binding Name}" FontSize="20" FontAttributes="Bold" LineBreakMode="WordWrap"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                                <Label Text="{Binding Description}" FontSize="16" LineBreakMode="WordWrap"
+                                       AutomationProperties.IsInAccessibleTree="False" />
+                            </VerticalStackLayout>
+                            <!-- A real button over the whole card, so a screen reader announces one button
+                                 and can press it. The labels under it are what sighted users read. -->
+                            <Button BackgroundColor="Transparent" CornerRadius="8"
+                                    Clicked="Game_OnClicked"
+                                    SemanticProperties.Description="{Binding SpokenDescription}"
+                                    SemanticProperties.Hint="Opens the game" />
+                        </Grid>
                     </Frame>
                 </DataTemplate>
             </BindableLayout.ItemTemplate>

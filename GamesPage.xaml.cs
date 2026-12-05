@@ -2,7 +2,7 @@ namespace VACalculatorApp;
 
 public partial class GamesPage : ContentPage
 {
-    // True from the tap until this page is shown again, so a double tap opens the game once.
+    // True while a game is being opened, so a double tap opens it once.
     private bool _openingGame;
 
     public GamesPage()
@@ -10,15 +10,9 @@ public partial class GamesPage : ContentPage
         InitializeComponent();
     }
 
-    protected override void OnAppearing()
+    private async void Game_OnClicked(object? sender, EventArgs e)
     {
-        base.OnAppearing();
-        _openingGame = false;
-    }
-
-    private async void Game_OnTapped(object? sender, TappedEventArgs e)
-    {
-        if (_openingGame || e.Parameter is not GameInfo game) return;
+        if (_openingGame || (sender as BindableObject)?.BindingContext is not GameInfo game) return;
         _openingGame = true;
 
         try
@@ -27,8 +21,11 @@ public partial class GamesPage : ContentPage
         }
         catch (Exception ex)
         {
-            _openingGame = false;
             await DisplayAlertAsync("Could not open the game", ex.Message, "OK");
+        }
+        finally
+        {
+            _openingGame = false;
         }
     }
 }
