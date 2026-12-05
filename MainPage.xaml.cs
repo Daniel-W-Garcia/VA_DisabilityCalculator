@@ -21,6 +21,14 @@ public partial class MainPage : ContentPage
         }
     }
 
+    private void SfChip_OnClicked(object? sender, EventArgs e)
+    {
+        if (sender is SfChip chip && chip.BindingContext is Percentages percent)
+        {
+            _viewModel.ToggleBilateral(percent);
+        }
+    }
+
     private void InfoButton_OnClicked(object? sender, EventArgs e)
     {
         VaMathPopup.Show();

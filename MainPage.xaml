@@ -226,6 +226,8 @@
                                FontSize="16"
                                TextColor="Black"
                                FontAttributes="Bold" />
+                        <Label Text="Tap a rating to mark it bilateral (B)"
+                               FontSize="13" />
                         <ChipControl:SfChipGroup
                             x:Name="SfChipGroupPercentsContainer"
                             ItemsSource="{Binding Percents}"
@@ -249,13 +251,29 @@
                                         Text="{Binding Display}"
                                         FontAttributes="Bold"
                                         WidthRequest="85"
-                                        CloseButtonClicked="SfChip_OnCloseButtonClicked" />
+                                        Clicked="SfChip_OnClicked"
+                                        CloseButtonClicked="SfChip_OnCloseButtonClicked">
+                                        <ChipControl:SfChip.Triggers>
+                                            <DataTrigger TargetType="ChipControl:SfChip"
+                                                         Binding="{Binding IsBilateral}" Value="True">
+                                                <Setter Property="Background" Value="{StaticResource Secondary}" />
+                                                <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                                <Setter Property="StrokeThickness" Value="2" />
+                                                <Setter Property="WidthRequest" Value="100" />
+                                            </DataTrigger>
+                                        </ChipControl:SfChip.Triggers>
+                                    </ChipControl:SfChip>
                                 </DataTemplate>
                             </ChipControl:SfChipGroup.ItemTemplate>
                         </ChipControl:SfChipGroup>
                         <Label x:Name="EmptyPercentagesLabel"
                                Text="No percentages added yet"
                                IsVisible="{Binding HasNoPercentages}" />
+                        <Label x:Name="BilateralLineLabel"
+                               Text="{Binding BilateralLine}"
+                               IsVisible="{Binding HasBilateralLine}"
+                               FontSize="14"
+                               FontAttributes="Bold" />
                     </VerticalStackLayout>
 
                     <!-- Clear All Button -->
@@ -321,6 +339,12 @@
                                     <Label TextColor="Black" Padding="40,0" HorizontalTextAlignment="Start"
                                            FontSize="12"
                                            Text='Values are rounded up at the midpoint ie... 75% would become 80%. You cannot exceed a 100% combined rating' />
+                                    <Label TextColor="Black" Padding="20, 20,20,10" FontSize="14" FontAttributes="Bold"
+                                           FontFamily="OpenSansRegular"
+                                           Text='Bilateral Factor: Tap a selected rating to mark it bilateral (B).' />
+                                    <Label TextColor="Black" Padding="40,0" HorizontalTextAlignment="Start"
+                                           FontSize="12"
+                                           Text='The VA treats disabilities as bilateral when both arms, both legs, or paired skeletal muscles are affected, with a rating of 10% or more on each side. The marked ratings are combined, 10% of that value is added, and the result counts as one rating. ex: 10% and 10% combine to 19; 19 + 1.9 = 21. If your rating would be higher without the factor, the VA leaves it out.' />
                                     <Label TextColor="Black" Padding="20,40,20,0" FontSize="16" FontAttributes="Bold"
                                            FontFamily="OpenSansRegular"
                                            Text='This method ensures higher ratings impact the total more, while lower ratings progressively affect less of the remaining "healthy" portion.' />
