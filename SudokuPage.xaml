@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="VACalculatorApp.SudokuPage"
+             Title="Sudoku">
+
+    <!-- The three panels are arranged in code: stacked when the page is tall, grid beside the other two when it is wide. -->
+    <Grid x:Name="RootGrid" Padding="16,8,16,12" RowSpacing="10" ColumnSpacing="16">
+
+        <Grid x:Name="HeaderPanel" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="2">
+            <Label x:Name="LevelLabel" FontSize="18" FontAttributes="Bold" VerticalTextAlignment="Center" LineBreakMode="WordWrap" />
+            <!-- The switch says "Show timer" itself, so a screen reader skips this label. -->
+            <Label Grid.Column="1" Text="Timer" FontSize="18" VerticalTextAlignment="Center"
+                   AutomationProperties.IsInAccessibleTree="False" />
+            <Switch x:Name="TimerSwitch" Grid.Column="2" VerticalOptions="Center" Toggled="Timer_OnToggled"
+                    SemanticProperties.Description="Show timer" />
+            <!-- The time and the best time for this level. Only there while the timer is shown. -->
+            <Label x:Name="TimeLabel" Grid.Row="1" Grid.ColumnSpan="3" FontSize="16" LineBreakMode="WordWrap" IsVisible="False" />
+        </Grid>
+
+        <!-- Takes the space that is left; the grid is the largest square that fits in it. -->
+        <Grid x:Name="BoardHost" SizeChanged="BoardHost_OnSizeChanged">
+            <Label x:Name="MakingLabel" Text="Making a puzzle…" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center"
+                   HorizontalTextAlignment="Center" />
+            <!-- Always left to right: column 1 is on the left in every language. The frame's colour shows through as the
+                 thick lines between boxes; each box's colour shows through as the thin lines between its cells. -->
+            <Border x:Name="BoardFrame" StrokeThickness="0" Padding="3" FlowDirection="LeftToRight"
+                    HorizontalOptions="Center" VerticalOptions="Center" IsVisible="False">
+                <!-- The nine boxes and their 81 cells are added in code -->
+                <Grid x:Name="BoardGrid" RowDefinitions="*,*,*" ColumnDefinitions="*,*,*" RowSpacing="2" ColumnSpacing="2" />
+            </Border>
+        </Grid>
+
+        <ScrollView x:Name="ControlsPanel" SizeChanged="Panel_OnSizeChanged">
+            <VerticalStackLayout Spacing="10">
+                <!-- 1 to 9 are added in code; the tenth place is Erase. -->
+                <Grid x:Name="PadGrid" FlowDirection="LeftToRight" ColumnDefinitions="*,*,*,*,*" RowDefinitions="Auto,Auto"
+                      RowSpacing="6" ColumnSpacing="6">
+                    <Button x:Name="EraseButton" Grid.Row="1" Grid.Column="4" Text="⌫" FontSize="20" Padding="0"
+                            MinimumWidthRequest="0" MinimumHeightRequest="48" Clicked="Erase_OnClicked"
+                            SemanticProperties.Description="Erase"
+                            SemanticProperties.Hint="Empties the selected cell" />
+                </Grid>
+                <!-- Three across when their words fit; otherwise two and one. Arranged in code. -->
+                <Grid x:Name="ActionsGrid" ColumnSpacing="8" RowSpacing="8" SizeChanged="Actions_OnSizeChanged">
+                    <Button x:Name="NotesButton" FontSize="16" FontAttributes="Bold" Padding="10" LineBreakMode="WordWrap"
+                            Clicked="Notes_OnClicked"
+                            SemanticProperties.Hint="While on, the number buttons add or remove notes in the selected cell" />
+                    <Button x:Name="UndoButton" Text="Undo" FontSize="16" FontAttributes="Bold" Padding="10" LineBreakMode="WordWrap"
+                            Clicked="Undo_OnClicked"
+                            SemanticProperties.Hint="Takes back your last change" />
+                    <Button x:Name="NewGameButton" Text="New Game" FontSize="16" FontAttributes="Bold" Padding="10" LineBreakMode="WordWrap"
+                            Clicked="NewGame_OnClicked" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

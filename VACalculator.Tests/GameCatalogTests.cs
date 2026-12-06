@@ -24,6 +24,16 @@ public class GameCatalogTests
     }
 
     [Fact]
+    public void Sudoku_is_listed_third_with_its_route()
+    {
+        GameInfo game = GameCatalog.Games[2];
+
+        Assert.Equal("Sudoku", game.Name);
+        Assert.Equal("sudoku", game.Route);
+        Assert.Equal("Fill the grid so every row, column and box has 1 to 9.", game.Description);
+    }
+
+    [Fact]
     public void Every_game_has_a_name_a_description_and_a_route()
     {
         Assert.NotEmpty(GameCatalog.Games);

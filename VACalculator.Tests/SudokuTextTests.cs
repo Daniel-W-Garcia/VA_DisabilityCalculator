@@ -31,7 +31,7 @@ public class SudokuTextTests
     [Fact]
     public void Notes_sit_in_three_rows_of_three_with_a_gap_where_a_number_is_missing()
     {
-        const char gap = ' '; // a space as wide as a digit
+        const char gap = '\u00A0'; // a space that is kept at the end of a line
 
         Assert.Equal("1 2 3\n4 5 6\n7 8 9", SudokuText.NotesGrid(0b1_1111_1111));
         Assert.Equal($"1 {gap} {gap}\n{gap} 5 {gap}\n{gap} {gap} 9", SudokuText.NotesGrid(0b1_0001_0001));

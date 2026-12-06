@@ -14,5 +14,6 @@ public static class GameCatalog
     [
         new("Knight's Tour", "Move the knight to every square exactly once.", "knighttour"),
         new("Power Up", "Slide the tiles. Equal tiles merge and double.", "powerup"),
+        new("Sudoku", "Fill the grid so every row, column and box has 1 to 9.", "sudoku"),
     ];
 }

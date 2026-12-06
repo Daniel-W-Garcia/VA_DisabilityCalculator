@@ -2,7 +2,7 @@
 
 This is a .NET MAUI application built in C# that helps users estimate combined VA disability ratings and compensation based on disability percentages and dependent information.
 
-In addition to the calculator, the app has a Games screen, opened from the Games button at the bottom of the calculator. It lists Knight’s Tour and Power Up.
+In addition to the calculator, the app has a Games screen, opened from the Games button at the bottom of the calculator. It lists Knight’s Tour, Power Up and Sudoku.
 
 ## Features
 
@@ -28,6 +28,13 @@ In addition to the calculator, the app has a Games screen, opened from the Games
 - Choose a goal from 1,024 to 8,192, or play Endless
 - Swipe the board or use the arrow buttons; Undo takes back one move
 - Your game, best score and highest tile are kept on the phone
+
+### Sudoku Game
+- Classic 9x9 puzzles made on the phone, each with exactly one solution
+- Three levels: Easy, Medium and Hard, graded by the reasoning they need
+- No hints and no marking of wrong numbers; when the grid is full the game says only whether it is solved
+- Notes, Erase and Undo; an optional timer with a best time for each level
+- Your puzzle, notes and time are kept on the phone
 
 
 ## How It Works
@@ -102,6 +109,13 @@ dotnet test VACalculator.Tests
 2. Swipe the board, or tap an arrow button, to slide every tile that way
 3. Two equal tiles that meet become one tile of twice the value
 4. Reach your goal tile to win, then keep going or start a new game
+
+### Sudoku
+1. Tap Games at the bottom of the calculator, then Sudoku
+2. Tap a cell, then a number; Erase empties the cell and Undo takes back your last change
+3. Turn Notes on to pencil small numbers into an empty cell instead
+4. Fill the grid so every row, column and box has 1 to 9; turn on Timer to see your time
+5. New Game starts another puzzle at the level you choose
 
 ## Notes
 

@@ -3,7 +3,8 @@ namespace VACalculatorApp;
 /// <summary>The words and figures the Sudoku screen shows and says.</summary>
 public static class SudokuText
 {
-    private const char Gap = ' '; // a space as wide as a digit
+    // A space that is not trimmed from the end of a line. In the fixed-width font notes are drawn in, it is as wide as a digit.
+    private const char Gap = '\u00A0';
 
     /// <summary>"0:07", "12:34", "1:02:03".</summary>
     public static string Time(TimeSpan time)
