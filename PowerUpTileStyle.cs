@@ -22,7 +22,7 @@ public static class PowerUpTileStyle
     // Dark theme: muted to bright as the value rises.
     private static readonly string[] DarkTheme =
     [
-        "#3A3550", "#463C70", "#52438F", "#5C47AE", "#6A52CC", "#7A5BDD", "#9D89E6",
+        "#4A4760", "#463C70", "#52438F", "#5C47AE", "#6A52CC", "#7A5BDD", "#9D89E6",
         "#AC99EA", "#C3B5F0", "#DFD8F7", "#EAE5FA", "#F6F3FD", "#FFFFFF",
     ];
 
@@ -31,7 +31,7 @@ public static class PowerUpTileStyle
     {
         if (value < 2)
         {
-            string empty = darkTheme ? "#262626" : "#D9D9E0";
+            string empty = darkTheme ? "#19191B" : "#ACACBA";
             return (empty, empty);
         }
 
@@ -45,7 +45,7 @@ public static class PowerUpTileStyle
     }
 
     /// <summary>The colour of the board behind the cells.</summary>
-    public static string BoardColor(bool darkTheme) => darkTheme ? "#0F0F0F" : "#BDBDC7";
+    public static string BoardColor(bool darkTheme) => darkTheme ? "#000000" : "#9797A8";
 
     /// <summary>A font size at which the number fits a square tile of the given side: fewer digits, larger.</summary>
     public static double NumberSize(int value, double tileSize)

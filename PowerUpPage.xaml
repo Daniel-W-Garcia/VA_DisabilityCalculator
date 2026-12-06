@@ -12,12 +12,10 @@
         <Grid x:Name="HeaderPanel" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" RowSpacing="2" ColumnSpacing="8">
             <Label x:Name="ScoreLabel" FontSize="18" FontAttributes="Bold" LineBreakMode="WordWrap" />
             <Label x:Name="BestLabel" Grid.Column="1" FontSize="18" HorizontalTextAlignment="End" LineBreakMode="WordWrap" />
-            <HorizontalStackLayout Grid.Row="1" Spacing="8">
-                <Label Text="Goal:" FontSize="18" VerticalTextAlignment="Center" />
-                <Picker x:Name="GoalPicker" Title="Goal" FontSize="18" MinimumWidthRequest="96"
-                        SelectedIndexChanged="GoalPicker_OnSelectedIndexChanged"
-                        SemanticProperties.Hint="Chooses the tile to reach" />
-            </HorizontalStackLayout>
+            <!-- Shows this game's goal; tapping it lists the goals to choose from. -->
+            <Button x:Name="GoalButton" Grid.Row="1" FontSize="16" FontAttributes="Bold" HorizontalOptions="Start"
+                    LineBreakMode="WordWrap" Clicked="Goal_OnClicked"
+                    SemanticProperties.Hint="Chooses the tile to reach" />
             <Label x:Name="TopTileLabel" Grid.Row="1" Grid.Column="1" FontSize="18" HorizontalTextAlignment="End"
                    VerticalTextAlignment="Center" LineBreakMode="WordWrap" />
         </Grid>
@@ -43,16 +41,16 @@
             <VerticalStackLayout Spacing="12">
                 <Grid FlowDirection="LeftToRight" ColumnDefinitions="*,Auto,Auto,Auto,*" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="6">
                     <Button Grid.Row="0" Grid.Column="2" Text="↑" Clicked="SlideUp_OnClicked"
-                            WidthRequest="64" HeightRequest="48" FontSize="22" FontAutoScalingEnabled="False"
+                            MinimumWidthRequest="64" MinimumHeightRequest="48" FontSize="22"
                             SemanticProperties.Description="Slide up" />
                     <Button Grid.Row="1" Grid.Column="1" Text="←" Clicked="SlideLeft_OnClicked"
-                            WidthRequest="64" HeightRequest="48" FontSize="22" FontAutoScalingEnabled="False"
+                            MinimumWidthRequest="64" MinimumHeightRequest="48" FontSize="22"
                             SemanticProperties.Description="Slide left" />
                     <Button Grid.Row="1" Grid.Column="2" Text="↓" Clicked="SlideDown_OnClicked"
-                            WidthRequest="64" HeightRequest="48" FontSize="22" FontAutoScalingEnabled="False"
+                            MinimumWidthRequest="64" MinimumHeightRequest="48" FontSize="22"
                             SemanticProperties.Description="Slide down" />
                     <Button Grid.Row="1" Grid.Column="3" Text="→" Clicked="SlideRight_OnClicked"
-                            WidthRequest="64" HeightRequest="48" FontSize="22" FontAutoScalingEnabled="False"
+                            MinimumWidthRequest="64" MinimumHeightRequest="48" FontSize="22"
                             SemanticProperties.Description="Slide right" />
                 </Grid>
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="12">

@@ -87,4 +87,29 @@ public class PowerUpTileStyleTests
         Assert.True(PowerUpTileStyle.NumberSize(16384, 70) > PowerUpTileStyle.NumberSize(131072, 70));
         Assert.Equal(2 * PowerUpTileStyle.NumberSize(64, 40), PowerUpTileStyle.NumberSize(64, 80), 6);
     }
+
+    [Theory]
+    [InlineData(2, false)]
+    [InlineData(4, false)]
+    [InlineData(2, true)]
+    [InlineData(4, true)]
+    public void The_smallest_tiles_stand_out_from_an_empty_cell(int value, bool darkTheme)
+    {
+        string tile = PowerUpTileStyle.Colors(value, darkTheme).Background;
+        string empty = PowerUpTileStyle.Colors(0, darkTheme).Background;
+
+        double contrast = PowerUpTileStyle.ContrastRatio(tile, empty);
+
+        Assert.True(contrast >= 1.6, $"{value} ({(darkTheme ? "dark" : "light")}): {tile} beside {empty} is {contrast:0.00}");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_empty_cell_can_be_told_from_the_board_behind_it(bool darkTheme)
+    {
+        double contrast = PowerUpTileStyle.ContrastRatio(PowerUpTileStyle.Colors(0, darkTheme).Background, PowerUpTileStyle.BoardColor(darkTheme));
+
+        Assert.True(contrast >= 1.15, $"{(darkTheme ? "dark" : "light")}: {contrast:0.00}");
+    }
 }

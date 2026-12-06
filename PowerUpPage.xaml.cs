@@ -19,14 +19,19 @@ public partial class PowerUpPage : ContentPage
 
     private double _tileSize = 60;
     private bool _swipeUsed;     // this gesture has already made its move (or was too diagonal to read)
-    private bool _messageOpen;   // a win, loss or confirmation message is on screen: no moves meanwhile
-    private bool _rendering;     // the goal picker is being set by the page, not by the player
+    private bool _messageOpen;   // a win, loss, goal or confirmation message is on screen: no moves meanwhile
+
+    // Raised when the system rebuilds the window (it does when the font size changes), which drops any message
+    // that was open without answering it. An answer that arrives for an earlier round is ignored.
+    private int _messageRound;
+
+    private readonly string[] _goalNames = PowerUpGame.Goals.Select(GoalText).ToArray();
 
     public PowerUpPage()
     {
         InitializeComponent();
 
-        GoalPicker.ItemsSource = PowerUpGame.Goals.Select(GoalText).ToList();
+        Loaded += OnLoaded;
         BuildCells();
         Arrange(landscape: false);
         Render();
@@ -45,6 +50,23 @@ public partial class PowerUpPage : ContentPage
 
         Render();
         await ShowWinOrLossAsync(); // a message that was never answered is shown again
+    }
+
+    protected override void OnHandlerChanged()
+    {
+        base.OnHandlerChanged();
+        if (Handler is null) return;
+
+        // A new window: whatever message was open went with the old one.
+        _messageRound++;
+        _messageOpen = false;
+    }
+
+    // Also runs when the window has been rebuilt, so a win or loss that lost its message gets it back.
+    private async void OnLoaded(object? sender, EventArgs e)
+    {
+        Render();
+        await ShowWinOrLossAsync();
     }
 
     protected override void OnDisappearing()
@@ -174,9 +196,7 @@ public partial class PowerUpPage : ContentPage
         TopTileLabel.Text = $"Top tile: {game.HighestTile:N0}";
         UndoButton.IsEnabled = game.CanUndo;
 
-        _rendering = true;
-        GoalPicker.SelectedIndex = PowerUpGame.Goals.ToList().IndexOf(game.Target);
-        _rendering = false;
+        GoalButton.Text = $"Goal: {GoalText(game.Target)}";
 
         BoardFrame.BackgroundColor = Color.FromArgb(PowerUpTileStyle.BoardColor(dark));
 
@@ -199,18 +219,25 @@ public partial class PowerUpPage : ContentPage
 
     private void Board_OnPanUpdated(object? sender, PanUpdatedEventArgs e)
     {
-        if (e.StatusType == GestureStatus.Started)
+        // A gesture starting, ending or being cancelled all leave the board ready for the next one.
+        if (e.StatusType != GestureStatus.Running)
         {
             _swipeUsed = false;
             return;
         }
-        if (e.StatusType != GestureStatus.Running || _swipeUsed) return;
 
         double across = Math.Abs(e.TotalX);
         double along = Math.Abs(e.TotalY);
-        if (Math.Max(across, along) < SwipeDistance) return;
+        if (Math.Max(across, along) < SwipeDistance)
+        {
+            // Back near where the finger went down. This also recovers when the system took a gesture away
+            // and the next one arrives without being announced as new.
+            _swipeUsed = false;
+            return;
+        }
+        if (_swipeUsed) return;
 
-        // One move per gesture. A swipe too diagonal to read makes no move.
+        // One move per swipe. A swipe too diagonal to read makes no move.
         _swipeUsed = true;
         if (Math.Max(across, along) < 2 * Math.Min(across, along)) return;
 
@@ -250,81 +277,114 @@ public partial class PowerUpPage : ContentPage
 
     // ---- Messages ----
 
-    private async Task ShowWinOrLossAsync()
+    // Shows one message at a time. Gives back what the player answered, or nothing if another message is open
+    // or the window was rebuilt while this one was up (the message is gone and nobody answered it).
+    private async Task<T?> AskAsync<T>(Func<Task<T>> show) where T : struct
     {
-        if (_messageOpen) return;
+        if (_messageOpen) return null;
+
+        int round = _messageRound;
         _messageOpen = true;
         try
         {
-            PowerUpGame game = _session.Game;
-
-            // Dismissing the message (back key, tap outside) counts as the second button, which never discards the game.
-            if (game.Status == PowerUpStatus.Won)
-            {
-                bool newGame = await DisplayAlertAsync(
-                    $"You reached {game.Target:N0}!",
-                    $"Score: {game.Score:N0}\nHighest tile ever: {_session.BestTile:N0}",
-                    "New game", "Keep going");
-                // The win message's "New game" asks first, like the New Game button; "Cancel" there keeps going.
-                if (newGame && await ConfirmNewGameAsync()) _session.NewGame();
-                else _session.KeepGoing();
-                Render();
-                game = _session.Game;
-            }
-
-            if (game.Status == PowerUpStatus.Lost)
-            {
-                bool canUndo = game.CanUndo;
-                bool newGame = await DisplayAlertAsync(
-                    "No moves left",
-                    $"Score: {game.Score:N0}\nHighest tile ever: {_session.BestTile:N0}",
-                    "New game", canUndo ? "Undo" : "Close");
-                if (newGame) _session.NewGame();
-                else if (canUndo) _session.Undo();
-                Render();
-            }
+            T answer = await show();
+            return round == _messageRound ? answer : null;
         }
         finally
         {
-            _messageOpen = false;
+            if (round == _messageRound) _messageOpen = false;
         }
+    }
+
+    private async Task ShowWinOrLossAsync()
+    {
+        PowerUpGame game = _session.Game;
+
+        // Dismissing a message (back key, tap outside) counts as its second button, which never discards the game.
+        if (game.Status == PowerUpStatus.Won)
+        {
+            bool? newGame = await AskAsync(() => DisplayAlertAsync(
+                $"You reached {game.Target:N0}!",
+                $"Score: {game.Score:N0}\nHighest tile ever: {_session.BestTile:N0}",
+                "New game", "Keep going"));
+            if (newGame is null) return;
+
+            // "New game" here asks first, like the New Game button; "Cancel" there keeps going.
+            if (newGame.Value)
+            {
+                newGame = await ConfirmNewGameAsync();
+                if (newGame is null) return;
+            }
+
+            if (newGame.Value)
+            {
+                StartNewGame();
+            }
+            else
+            {
+                _session.KeepGoing();
+                Render();
+            }
+            game = _session.Game;
+        }
+
+        if (game.Status == PowerUpStatus.Lost)
+        {
+            bool canUndo = game.CanUndo;
+            bool? newGame = await AskAsync(() => DisplayAlertAsync(
+                "No moves left",
+                $"Score: {game.Score:N0}\nHighest tile ever: {_session.BestTile:N0}",
+                "New game", canUndo ? "Undo" : "Close"));
+            if (newGame is null) return;
+
+            if (newGame.Value) StartNewGame();
+            else if (canUndo) TakeMoveBack();
+        }
+    }
+
+    // True if the game may be replaced: nothing would be lost, or the player said yes. Nothing if no answer came.
+    private async Task<bool?> ConfirmNewGameAsync() =>
+        _session.NewGameNeedsConfirmation
+            ? await AskAsync(() => DisplayAlertAsync("Start a new game?", "Your current game will be lost.", "New game", "Cancel"))
+            : true;
+
+    private void StartNewGame()
+    {
+        _session.NewGame();
+        Render();
+        SemanticScreenReader.Announce($"New game. Goal {GoalText(_session.Game.Target)}.");
+    }
+
+    private void TakeMoveBack()
+    {
+        if (!_session.Undo()) return;
+
+        Render();
+        SemanticScreenReader.Announce($"Move taken back. Score {_session.Game.Score}.");
     }
 
     private void Undo_OnClicked(object? sender, EventArgs e)
     {
-        if (_messageOpen) return;
-        if (_session.Undo()) Render();
+        if (!_messageOpen) TakeMoveBack();
     }
 
     private async void NewGame_OnClicked(object? sender, EventArgs e)
     {
         if (_messageOpen) return;
-
-        _messageOpen = true;
-        try
-        {
-            if (!await ConfirmNewGameAsync()) return;
-        }
-        finally
-        {
-            _messageOpen = false;
-        }
-
-        _session.NewGame();
-        Render();
+        if (await ConfirmNewGameAsync() == true) StartNewGame();
     }
 
-    // True if the game may be replaced: nothing would be lost, or the player said yes.
-    private async Task<bool> ConfirmNewGameAsync() =>
-        !_session.NewGameNeedsConfirmation
-        || await DisplayAlertAsync("Start a new game?", "Your current game will be lost.", "New game", "Cancel");
-
-    private async void GoalPicker_OnSelectedIndexChanged(object? sender, EventArgs e)
+    // Every choice counts, including the goal already shown: after "Keep going" that is how the raised goal
+    // becomes the one new games start with.
+    private async void Goal_OnClicked(object? sender, EventArgs e)
     {
-        if (_rendering || _messageOpen || GoalPicker.SelectedIndex < 0) return;
+        int? picked = await AskAsync(async () =>
+            Array.IndexOf(_goalNames, await DisplayActionSheetAsync("Choose a goal", "Cancel", null, _goalNames)));
+        if (picked is not >= 0) return;
 
-        _session.ChooseGoal(PowerUpGame.Goals[GoalPicker.SelectedIndex]);
+        _session.ChooseGoal(PowerUpGame.Goals[picked.Value]);
         Render();
+        SemanticScreenReader.Announce($"Goal {_goalNames[picked.Value]}.");
         await ShowWinOrLossAsync(); // the board may already meet the new goal
     }
 

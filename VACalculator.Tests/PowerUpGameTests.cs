@@ -564,7 +564,93 @@ public class PowerUpGameTests
         Saved("4,0,0,0", score: 4, undo: "8:2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0"), // undo score above the score
         Saved("4,0,0,0", score: 4, undo: "0:2,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0"),
         Saved("4,0,0,0", score: 4, undo: "nonsense"),
+        Saved("2,2,0,0,0"),                                     // seventeen cells
+        " " + Saved("2,2,0,0"),
+        Saved("2, 2,0,0"),
+        Saved("2,2,0,0", score: PowerUpGame.LargestScore + 1),  // more than any board can score
+        Saved("131072,131072,0,0"),                             // the board has room for only one of these
+        // What can be taken back must be the board this one came from: one slide, its score, and one new 2 or 4.
+        Saved("4,0,0,0", score: 4, undo: "0:" + TwoTwos),       // no new tile
+        Saved("4,8,0,0", score: 4, undo: "0:" + TwoTwos),       // the new tile is an 8
+        Saved("4,2,0,0", score: 8, undo: "0:" + TwoTwos),       // the move was worth 4, not 8
+        Saved("4,2,2,0", score: 4, undo: "0:" + TwoTwos),       // two new tiles
+        Saved("512,2,0,0", score: 10, undo: "0:2048,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0"), // a different game altogether
+        Saved("4,2,0,0", score: 4, undo: "4:4,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0"),       // nothing moved
     };
+
+    private const string TwoTwos = "2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0";
+
+    [Fact]
+    public void A_save_with_a_real_move_to_take_back_is_accepted()
+    {
+        // 2 2 . . slid left is 4 . . . for 4 points; then a 2 appeared beside it.
+        PowerUpGame? game = PowerUpGame.TryRestore(Saved("4,2,0,0", score: 4, undo: "0:" + TwoTwos), LastCellAndATwo);
+
+        Assert.NotNull(game);
+        Assert.True(game.Undo());
+        Assert.Equal(WithFirstRow(2, 2, 0, 0), game.Cells);
+        Assert.Equal(0, game.Score);
+    }
+
+    [Fact]
+    public void Every_save_made_during_real_play_is_restored_exactly()
+    {
+        SlideDirection[] directions = [SlideDirection.Left, SlideDirection.Up, SlideDirection.Right, SlideDirection.Down];
+
+        for (int seed = 1; seed <= 40; seed++)
+        {
+            var random = new Random(seed);
+            var game = new PowerUpGame(1024, random.Next);
+
+            for (int step = 0; step < 1500 && game.Status != PowerUpStatus.Lost; step++)
+            {
+                int roll = random.Next(100);
+                if (roll < 5) game.Undo();
+                else if (roll < 8) game.SetTarget(PowerUpGame.Goals[random.Next(PowerUpGame.Goals.Count)]);
+                else game.Slide(directions[random.Next(4)]);
+                if (game.Status == PowerUpStatus.Won && random.Next(2) == 0) game.KeepGoing();
+
+                string saved = game.Save();
+                PowerUpGame? restored = PowerUpGame.TryRestore(saved, random.Next);
+
+                Assert.True(restored is not null, $"seed {seed}, step {step}: refused {saved}");
+                Assert.Equal(saved, restored.Save());
+                Assert.Equal(game.CanUndo, restored.CanUndo);
+            }
+        }
+    }
+
+    [Fact]
+    public void Taking_a_move_back_never_ends_the_game()
+    {
+        SlideDirection[] directions = [SlideDirection.Left, SlideDirection.Up, SlideDirection.Right, SlideDirection.Down];
+        var random = new Random(7);
+
+        for (int round = 0; round < 30; round++)
+        {
+            var game = new PowerUpGame(PowerUpGame.Endless, random.Next);
+            for (int step = 0; step < 800 && game.Status != PowerUpStatus.Lost; step++)
+            {
+                game.Slide(directions[random.Next(4)]);
+                if (random.Next(10) == 0 && game.Undo()) Assert.Equal(PowerUpStatus.Playing, game.Status);
+            }
+        }
+    }
+
+    [Fact]
+    public void A_score_above_the_most_a_board_can_reach_is_refused()
+    {
+        Assert.Equal(3_932_164, PowerUpGame.LargestScore);
+        Assert.Equal(PowerUpGame.LargestScore, Game(WithFirstRow(2, 2, 0, 0), score: PowerUpGame.LargestScore).Score);
+        Assert.Throws<ArgumentException>(() => Game(WithFirstRow(2, 2, 0, 0), score: PowerUpGame.LargestScore + 1));
+    }
+
+    [Fact]
+    public void A_board_with_two_of_the_largest_tile_is_refused()
+    {
+        Assert.Throws<ArgumentException>(() => Game(WithFirstRow(131072, 131072, 0, 0)));
+        Assert.Equal(131072, Game(WithFirstRow(131072, 65536, 65536, 0)).HighestTile);
+    }
 
     [Theory]
     [MemberData(nameof(DamagedSaves))]

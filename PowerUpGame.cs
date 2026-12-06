@@ -24,6 +24,9 @@ public sealed class PowerUpGame
     /// <summary>The largest tile a 4x4 board can hold.</summary>
     public const int LargestTile = 131072;
 
+    /// <summary>The most any game can score: every tile from 4 to 131072 on the board, each built up from 2s.</summary>
+    public const int LargestScore = 3_932_164;
+
     private const string SaveVersion = "1";
 
     private readonly Func<int, int> _nextRandom;
@@ -44,7 +47,7 @@ public sealed class PowerUpGame
     private PowerUpGame(int[] cells, int score, int target, Func<int, int> nextRandom)
     {
         if (!Goals.Contains(target)) throw new ArgumentException("The target must be one of the goals.", nameof(target));
-        if (score < 0) throw new ArgumentException("The score cannot be negative.", nameof(score));
+        if (score < 0 || score > LargestScore) throw new ArgumentException($"The score is from 0 to {LargestScore}.", nameof(score));
 
         _cells = cells;
         Score = score;
@@ -58,6 +61,7 @@ public sealed class PowerUpGame
         if (cells.Count != CellCount) throw new ArgumentException($"A board has {CellCount} cells.", nameof(cells));
         if (!cells.All(IsEmptyOrTile)) throw new ArgumentException($"Every cell is empty (0) or a power of two from 2 to {LargestTile}.", nameof(cells));
         if (cells.All(value => value == 0)) throw new ArgumentException("A board needs at least one tile.", nameof(cells));
+        if (cells.Count(value => value == LargestTile) > 1) throw new ArgumentException($"A board has room for only one {LargestTile}.", nameof(cells));
 
         return new PowerUpGame(cells.ToArray(), score, target, nextRandom);
     }
@@ -93,13 +97,29 @@ public sealed class PowerUpGame
         if (parts[4].Length > 0)
         {
             string[] undo = parts[4].Split(':');
-            if (undo.Length != 2 || !TryNumber(undo[0], out int undoScore) || undoScore < 0 || undoScore > score) return null;
-            if (TryCells(undo[1]) is not { } undoCells || !undoCells.All(IsEmptyOrTile) || undoCells.All(value => value == 0)) return null;
+            if (undo.Length != 2 || !TryNumber(undo[0], out int undoScore) || undoScore < 0) return null;
+            if (TryCells(undo[1]) is not { } undoCells || !undoCells.All(IsEmptyOrTile)) return null;
+            if (!IsOneMoveLater(undoCells, undoScore, cells, score)) return null;
 
             game._undoCells = undoCells;
             game._undoScore = undoScore;
         }
         return game;
+    }
+
+    // True if "after" is what one slide of "before" leaves: the slid board, the points it earned, and one new 2 or 4.
+    // A saved move to take back must pass this, so taking it back can only lead to a board the game really had.
+    private static bool IsOneMoveLater(int[] before, int scoreBefore, int[] after, int scoreAfter)
+    {
+        foreach (SlideDirection direction in Enum.GetValues<SlideDirection>())
+        {
+            int[] slid = Slid(before, direction, out int gained);
+            if (slid.SequenceEqual(before) || scoreBefore + gained != scoreAfter) continue;
+
+            int[] changed = Enumerable.Range(0, CellCount).Where(index => slid[index] != after[index]).ToArray();
+            if (changed.Length == 1 && slid[changed[0]] == 0 && after[changed[0]] is 2 or 4) return true;
+        }
+        return false;
     }
 
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
@@ -181,16 +201,7 @@ public sealed class PowerUpGame
     {
         if (Status != PowerUpStatus.Playing) return false;
 
-        int[] cells = (int[])_cells.Clone();
-        int gained = 0;
-
-        for (int line = 0; line < Size; line++)
-        {
-            int[] indexes = LineIndexes(direction, line);
-            int[] slid = SlideLine(indexes.Select(index => cells[index]).ToArray(), ref gained);
-            for (int i = 0; i < Size; i++) cells[indexes[i]] = slid[i];
-        }
-
+        int[] cells = Slid(_cells, direction, out int gained);
         if (cells.SequenceEqual(_cells)) return false;
 
         _undoCells = _cells;
@@ -199,6 +210,21 @@ public sealed class PowerUpGame
         Score += gained;
         AddTile();
         return true;
+    }
+
+    // The board after every tile has slid toward one edge, before any new tile appears, and the points that earned.
+    private static int[] Slid(int[] board, SlideDirection direction, out int gained)
+    {
+        int[] cells = (int[])board.Clone();
+        gained = 0;
+
+        for (int line = 0; line < Size; line++)
+        {
+            int[] indexes = LineIndexes(direction, line);
+            int[] slid = SlideLine(indexes.Select(index => cells[index]).ToArray(), ref gained);
+            for (int i = 0; i < Size; i++) cells[indexes[i]] = slid[i];
+        }
+        return cells;
     }
 
     // The cells of one row or column, starting at the edge the tiles move toward.

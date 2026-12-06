@@ -230,4 +230,29 @@ public class PowerUpSessionTests
         Assert.False(lost.NewGameNeedsConfirmation);
         Assert.False(fresh.NewGameNeedsConfirmation);
     }
+
+    [Fact]
+    public void A_stored_best_score_no_board_could_reach_is_ignored()
+    {
+        var store = new MemoryStore();
+        store.Set("powerup.bestScore", (PowerUpGame.LargestScore + 1).ToString());
+
+        var session = new PowerUpSession(store, LastCellAndATwo);
+
+        Assert.Equal(0, session.BestScore);
+    }
+
+    [Fact]
+    public void After_keeping_going_the_goal_now_shown_can_be_made_the_chosen_goal()
+    {
+        var session = new PowerUpSession(StoreWithGame(PowerUpGameTests.WithFirstRow(1024, 2, 0, 0), 1024, score: 9000), LastCellAndATwo);
+        session.KeepGoing();
+        Assert.Equal(2048, session.Game.Target);
+        Assert.Equal(1024, session.ChosenGoal);
+
+        session.ChooseGoal(2048);
+
+        Assert.Equal(2048, session.ChosenGoal);
+        Assert.Equal(2048, session.Game.Target);
+    }
 }

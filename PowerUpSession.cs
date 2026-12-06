@@ -33,7 +33,7 @@ public sealed class PowerUpSession
         _nextRandom = nextRandom;
 
         ChosenGoal = StoredNumber(GoalKey) is { } goal && PowerUpGame.Goals.Contains(goal) ? goal : DefaultGoal;
-        BestScore = StoredNumber(BestScoreKey) is { } score && score >= 0 ? score : 0;
+        BestScore = StoredNumber(BestScoreKey) is { } score && score <= PowerUpGame.LargestScore ? score : 0;
         BestTile = StoredNumber(BestTileKey) is { } tile && tile >= 2 && PowerUpGame.IsEmptyOrTile(tile) ? tile : 0;
 
         Game = PowerUpGame.TryRestore(_store.Get(GameKey), _nextRandom) ?? new PowerUpGame(ChosenGoal, _nextRandom);
