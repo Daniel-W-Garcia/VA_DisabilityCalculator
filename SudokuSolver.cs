@@ -1,0 +1,145 @@
+namespace VACalculatorApp;
+
+/// <summary>
+/// The rules of Sudoku and a solver. A grid is 81 values, row by row, with 0 for an empty cell.
+/// </summary>
+public static class SudokuSolver
+{
+    public const int Side = 9;
+    public const int CellCount = Side * Side;
+
+    private const int AllDigits = 0b1_1111_1111; // one bit for each of 1 to 9
+
+    /// <summary>The 27 groups that must each hold 1 to 9 once: nine rows, nine columns, nine boxes.</summary>
+    internal static IReadOnlyList<int[]> Units { get; } = BuildUnits();
+
+    /// <summary>For each cell, the 20 other cells that share a row, column or box with it.</summary>
+    internal static IReadOnlyList<int[]> Peers { get; } = BuildPeers();
+
+    private static int[][] BuildUnits()
+    {
+        var units = new List<int[]>();
+        for (int row = 0; row < Side; row++) units.Add(Enumerable.Range(0, Side).Select(column => row * Side + column).ToArray());
+        for (int column = 0; column < Side; column++) units.Add(Enumerable.Range(0, Side).Select(row => row * Side + column).ToArray());
+        for (int box = 0; box < Side; box++)
+        {
+            int top = box / 3 * 3, left = box % 3 * 3;
+            units.Add(Enumerable.Range(0, Side).Select(place => (top + place / 3) * Side + left + place % 3).ToArray());
+        }
+        return units.ToArray();
+    }
+
+    private static int[][] BuildPeers() =>
+        Enumerable.Range(0, CellCount)
+            .Select(cell => Units.Where(unit => unit.Contains(cell)).SelectMany(unit => unit).Where(other => other != cell).Distinct().ToArray())
+            .ToArray();
+
+    /// <summary>True if this is not 81 values of 0 to 9, or a digit appears twice in a row, column or box.</summary>
+    public static bool BreaksARule(IReadOnlyList<int> grid)
+    {
+        if (grid.Count != CellCount || grid.Any(value => value < 0 || value > Side)) return true;
+
+        foreach (int[] unit in Units)
+        {
+            int seen = 0;
+            foreach (int cell in unit)
+            {
+                if (grid[cell] == 0) continue;
+                int bit = 1 << (grid[cell] - 1);
+                if ((seen & bit) != 0) return true;
+                seen |= bit;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>How many ways the grid can be finished, counting no further than <paramref name="stopAt"/>.</summary>
+    public static int CountSolutions(IReadOnlyList<int> grid, int stopAt = 2)
+    {
+        if (BreaksARule(grid)) return 0;
+
+        int found = 0;
+        Search(grid.ToArray(), null, ref found, stopAt, null);
+        return found;
+    }
+
+    /// <summary>The solution, when there is exactly one. Otherwise null.</summary>
+    public static int[]? Solve(IReadOnlyList<int> grid)
+    {
+        if (BreaksARule(grid)) return null;
+
+        int found = 0;
+        int[]? first = null;
+        Search(grid.ToArray(), null, ref found, 2, solution => first ??= solution);
+        return found == 1 ? first : null;
+    }
+
+    /// <summary>A full valid grid chosen at random.</summary>
+    /// <param name="nextRandom">Given n, returns a number from 0 to n - 1.</param>
+    public static int[] Fill(Func<int, int> nextRandom)
+    {
+        int found = 0;
+        int[]? full = null;
+        Search(new int[CellCount], nextRandom, ref found, 1, solution => full = solution);
+        return full!;
+    }
+
+    // Fills the emptiest-choice cell first and tries each digit that fits, in order or (with nextRandom) in random order.
+    private static void Search(int[] grid, Func<int, int>? nextRandom, ref int found, int stopAt, Action<int[]>? onSolution)
+    {
+        int best = -1, bestChoices = 0, fewest = int.MaxValue;
+        for (int cell = 0; cell < CellCount; cell++)
+        {
+            if (grid[cell] != 0) continue;
+
+            int choices = Candidates(grid, cell);
+            int count = int.PopCount(choices);
+            if (count == 0) return; // a cell nothing fits: this branch is dead
+            if (count < fewest)
+            {
+                (best, bestChoices, fewest) = (cell, choices, count);
+                if (count == 1) break;
+            }
+        }
+
+        if (best < 0)
+        {
+            found++;
+            onSolution?.Invoke((int[])grid.Clone());
+            return;
+        }
+
+        var digits = new List<int>(fewest);
+        for (int digit = 1; digit <= Side; digit++)
+        {
+            if ((bestChoices & (1 << (digit - 1))) != 0) digits.Add(digit);
+        }
+        if (nextRandom is not null)
+        {
+            for (int last = digits.Count - 1; last > 0; last--)
+            {
+                int pick = nextRandom(last + 1);
+                (digits[last], digits[pick]) = (digits[pick], digits[last]);
+            }
+        }
+
+        foreach (int digit in digits)
+        {
+            grid[best] = digit;
+            Search(grid, nextRandom, ref found, stopAt, onSolution);
+            if (found >= stopAt) break;
+        }
+        grid[best] = 0;
+    }
+
+    /// <summary>The digits that could go in an empty cell without repeating one in its row, column or box, as a bit mask.</summary>
+    internal static int Candidates(IReadOnlyList<int> grid, int cell)
+    {
+        int used = 0;
+        foreach (int peer in Peers[cell])
+        {
+            if (grid[peer] != 0) used |= 1 << (grid[peer] - 1);
+        }
+        return AllDigits & ~used;
+    }
+}
