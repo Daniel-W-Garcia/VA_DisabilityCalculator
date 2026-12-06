@@ -293,6 +293,50 @@ public class PowerUpGameTests
     }
 
     [Fact]
+    public void A_full_board_whose_only_equal_pair_is_one_above_the_other_is_not_lost()
+    {
+        var game = Game(
+        [
+            2, 4, 2, 4,
+            4, 2, 4, 2,
+            2, 4, 2, 8,
+            4, 2, 4, 8,
+        ]);
+
+        Assert.Equal(PowerUpStatus.Playing, game.Status);
+        Assert.True(game.Slide(SlideDirection.Down));
+    }
+
+    [Fact]
+    public void A_full_board_whose_only_equal_pair_is_side_by_side_is_not_lost()
+    {
+        var game = Game(
+        [
+            2, 4, 2, 4,
+            4, 2, 4, 2,
+            2, 4, 2, 4,
+            4, 2, 8, 8,
+        ]);
+
+        Assert.Equal(PowerUpStatus.Playing, game.Status);
+        Assert.True(game.Slide(SlideDirection.Right));
+    }
+
+    [Fact]
+    public void The_last_cell_of_a_row_is_not_a_neighbour_of_the_first_cell_of_the_next_row()
+    {
+        var game = Game(
+        [
+            2, 4, 2, 8,
+            8, 2, 4, 2,
+            2, 4, 2, 4,
+            4, 2, 4, 2,
+        ]);
+
+        Assert.Equal(PowerUpStatus.Lost, game.Status);
+    }
+
+    [Fact]
     public void The_move_that_fills_the_board_loses_the_game()
     {
         int[] cells = FullWithNoEqualNeighbours.ToArray();
@@ -423,5 +467,117 @@ public class PowerUpGameTests
         Assert.Equal(2048, game.Target);
         Assert.Equal(PowerUpStatus.Playing, game.Status);
         Assert.Equal(512, game.HighestTile);
+    }
+
+    // ---- Saving ----
+
+    private const string EmptyRow = "0,0,0,0";
+
+    private static string Saved(string firstRow, int target = 1024, int score = 0, string undo = "", string version = "1") =>
+        $"{version};{target};{score};{firstRow},{EmptyRow},{EmptyRow},{EmptyRow};{undo}";
+
+    [Fact]
+    public void A_saved_game_is_restored_exactly()
+    {
+        var game = Game(WithFirstRow(2, 2, 4, 0), score: 10, target: 2048);
+        game.Slide(SlideDirection.Left);
+
+        PowerUpGame? restored = PowerUpGame.TryRestore(game.Save(), LastCellAndATwo);
+
+        Assert.NotNull(restored);
+        Assert.Equal(game.Cells, restored.Cells);
+        Assert.Equal(14, restored.Score);
+        Assert.Equal(2048, restored.Target);
+        Assert.Equal(PowerUpStatus.Playing, restored.Status);
+        Assert.True(restored.CanUndo);
+
+        restored.Undo();
+        Assert.Equal(WithFirstRow(2, 2, 4, 0), restored.Cells);
+        Assert.Equal(10, restored.Score);
+    }
+
+    [Fact]
+    public void A_game_with_nothing_to_undo_is_restored_with_nothing_to_undo()
+    {
+        PowerUpGame? restored = PowerUpGame.TryRestore(Game(WithFirstRow(2, 4, 0, 0)).Save(), LastCellAndATwo);
+
+        Assert.NotNull(restored);
+        Assert.False(restored.CanUndo);
+    }
+
+    [Fact]
+    public void The_save_is_one_line_in_a_known_form()
+    {
+        var game = Game(WithFirstRow(2, 2, 0, 0), target: 1024);
+        game.Slide(SlideDirection.Left);
+
+        Assert.Equal(
+            "1;1024;4;4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2;0:2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0",
+            game.Save());
+    }
+
+    [Fact]
+    public void A_waiting_win_is_restored_as_waiting()
+    {
+        PowerUpGame? restored = PowerUpGame.TryRestore(Saved("1024,2,0,0", target: 1024, score: 9000), LastCellAndATwo);
+
+        Assert.NotNull(restored);
+        Assert.Equal(PowerUpStatus.Won, restored.Status);
+    }
+
+    [Fact]
+    public void A_lost_game_is_restored_as_lost_and_can_still_be_undone()
+    {
+        int[] cells = FullWithNoEqualNeighbours.ToArray();
+        (cells[0], cells[1], cells[2], cells[3]) = (0, 2, 4, 2);
+        var game = Game(cells, target: 1024, random: Scripted(0, 0));
+        game.Slide(SlideDirection.Left);
+
+        PowerUpGame? restored = PowerUpGame.TryRestore(game.Save(), LastCellAndATwo);
+
+        Assert.NotNull(restored);
+        Assert.Equal(PowerUpStatus.Lost, restored.Status);
+        Assert.True(restored.Undo());
+        Assert.Equal(cells, restored.Cells);
+    }
+
+    public static TheoryData<string?> DamagedSaves => new()
+    {
+        null,
+        "",
+        "garbage",
+        "1;1024;0",                                             // cut short
+        "1;1024;0;2,2,0,0;",                                    // four cells
+        Saved("2,2,0,0") + ";extra",                            // an extra part
+        Saved("2,2,0,0", version: "2"),                         // another version
+        Saved("2,3,0,0"),                                       // not a power of two
+        Saved("2,1,0,0"),                                       // 1 is not a tile
+        Saved("2,-2,0,0"),
+        Saved("2,x,0,0"),
+        Saved("2,2.0,0,0"),
+        Saved("0,0,0,0"),                                       // no tiles at all: no move would ever be possible
+        Saved("262144,2,0,0"),                                  // larger than any tile the board can hold
+        Saved("2,2,0,0", score: -4),
+        Saved("2,2,0,0", target: 512),                          // not one of the goals
+        "1;1024;99999999999;2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0;",  // score too large to be a number we keep
+        Saved("4,0,0,0", score: 4, undo: "0:2,2"),              // undo board cut short
+        Saved("4,0,0,0", score: 4, undo: "8:2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0"), // undo score above the score
+        Saved("4,0,0,0", score: 4, undo: "0:2,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0"),
+        Saved("4,0,0,0", score: 4, undo: "nonsense"),
+    };
+
+    [Theory]
+    [MemberData(nameof(DamagedSaves))]
+    public void Damaged_saves_are_refused(string? saved)
+    {
+        Assert.Null(PowerUpGame.TryRestore(saved, LastCellAndATwo));
+    }
+
+    [Fact]
+    public void A_board_with_no_tiles_or_a_tile_too_large_for_the_board_is_refused()
+    {
+        Assert.Throws<ArgumentException>(() => Game(new int[16]));
+        Assert.Throws<ArgumentException>(() => Game(WithFirstRow(262144, 2, 0, 0)));
+        Assert.Equal(131072, Game(WithFirstRow(131072, 2, 0, 0)).HighestTile);
     }
 }

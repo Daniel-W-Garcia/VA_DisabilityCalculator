@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace VACalculatorApp;
 
 public enum SlideDirection { Up, Down, Left, Right }
@@ -18,6 +20,11 @@ public sealed class PowerUpGame
     public const int Endless = 0;
 
     public static IReadOnlyList<int> Goals { get; } = [1024, 2048, 4096, 8192, Endless];
+
+    /// <summary>The largest tile a 4x4 board can hold.</summary>
+    public const int LargestTile = 131072;
+
+    private const string SaveVersion = "1";
 
     private readonly Func<int, int> _nextRandom;
     private int[] _cells;
@@ -49,9 +56,68 @@ public sealed class PowerUpGame
     public static PowerUpGame FromCells(IReadOnlyList<int> cells, int score, int target, Func<int, int> nextRandom)
     {
         if (cells.Count != CellCount) throw new ArgumentException($"A board has {CellCount} cells.", nameof(cells));
-        if (!cells.All(IsEmptyOrTile)) throw new ArgumentException("Every cell is empty (0) or a power of two from 2 up.", nameof(cells));
+        if (!cells.All(IsEmptyOrTile)) throw new ArgumentException($"Every cell is empty (0) or a power of two from 2 to {LargestTile}.", nameof(cells));
+        if (cells.All(value => value == 0)) throw new ArgumentException("A board needs at least one tile.", nameof(cells));
 
         return new PowerUpGame(cells.ToArray(), score, target, nextRandom);
+    }
+
+    /// <summary>
+    /// The game as one line of text: version; target; score; the 16 cells; and, when a move can be taken back,
+    /// the score and cells from before it. Example: <c>1;1024;4;4,0,...,2;0:2,2,0,...</c>
+    /// </summary>
+    public string Save()
+    {
+        string undo = _undoCells is null ? "" : $"{Number(_undoScore)}:{string.Join(',', _undoCells.Select(Number))}";
+        return string.Join(';', SaveVersion, Number(Target), Number(Score), string.Join(',', _cells.Select(Number)), undo);
+    }
+
+    /// <summary>Rebuilds a saved game. Returns null for anything that is not a save this version wrote or could have written.</summary>
+    public static PowerUpGame? TryRestore(string? saved, Func<int, int> nextRandom)
+    {
+        string[] parts = (saved ?? "").Split(';');
+        if (parts.Length != 5 || parts[0] != SaveVersion) return null;
+        if (!TryNumber(parts[1], out int target) || !TryNumber(parts[2], out int score)) return null;
+        if (TryCells(parts[3]) is not { } cells) return null;
+
+        PowerUpGame game;
+        try
+        {
+            game = FromCells(cells, score, target, nextRandom);
+        }
+        catch (ArgumentException)
+        {
+            return null;
+        }
+
+        if (parts[4].Length > 0)
+        {
+            string[] undo = parts[4].Split(':');
+            if (undo.Length != 2 || !TryNumber(undo[0], out int undoScore) || undoScore < 0 || undoScore > score) return null;
+            if (TryCells(undo[1]) is not { } undoCells || !undoCells.All(IsEmptyOrTile) || undoCells.All(value => value == 0)) return null;
+
+            game._undoCells = undoCells;
+            game._undoScore = undoScore;
+        }
+        return game;
+    }
+
+    private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static bool TryNumber(string text, out int value) =>
+        int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value);
+
+    private static int[]? TryCells(string text)
+    {
+        string[] parts = text.Split(',');
+        if (parts.Length != CellCount) return null;
+
+        var cells = new int[CellCount];
+        for (int index = 0; index < CellCount; index++)
+        {
+            if (!TryNumber(parts[index], out cells[index])) return null;
+        }
+        return cells;
     }
 
     /// <summary>The 16 cells, row by row. 0 is an empty cell.</summary>
@@ -201,5 +267,5 @@ public sealed class PowerUpGame
         return false;
     }
 
-    private static bool IsEmptyOrTile(int value) => value == 0 || (value >= 2 && (value & (value - 1)) == 0);
+    internal static bool IsEmptyOrTile(int value) => value == 0 || (value >= 2 && value <= LargestTile && (value & (value - 1)) == 0);
 }
