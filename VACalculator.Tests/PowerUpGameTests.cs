@@ -17,7 +17,7 @@ public class PowerUpGameTests
     internal static PowerUpGame Game(int[] cells, int score = 0, int target = PowerUpGame.Endless, Func<int, int>? random = null) =>
         PowerUpGame.FromCells(cells, score, target, random ?? LastCellAndATwo);
 
-    private static int[] WithFirstRow(params int[] row) => [.. row, .. new int[12]];
+    internal static int[] WithFirstRow(params int[] row) => [.. row, .. new int[12]];
 
     private static int[] WithFirstColumn(params int[] column)
     {
@@ -158,7 +158,7 @@ public class PowerUpGameTests
 
     // ---- Goal, win, loss ----
 
-    private static readonly int[] FullWithNoEqualNeighbours =
+    internal static readonly int[] FullWithNoEqualNeighbours =
     [
         2, 4, 2, 4,
         4, 2, 4, 2,

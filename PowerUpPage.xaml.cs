@@ -11,6 +11,12 @@ public partial class PowerUpPage : ContentPage
     private readonly Border[] _cells = new Border[PowerUpGame.Size * PowerUpGame.Size];
     private readonly Label[] _numbers = new Label[PowerUpGame.Size * PowerUpGame.Size];
 
+    // The board never gets less than this; on a short screen the controls scroll instead.
+    private const double MinBoardSide = 160;
+
+    // Board and controls go side by side only when the controls' half is at least this wide.
+    private const double MinSidePanelWidth = 260;
+
     private double _tileSize = 60;
     private bool _swipeUsed;     // this gesture has already made its move (or was too diagonal to read)
     private bool _messageOpen;   // a win, loss or confirmation message is on screen: no moves meanwhile
@@ -54,7 +60,30 @@ public partial class PowerUpPage : ContentPage
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);
-        if (width > 0 && height > 0) Arrange(landscape: width > height);
+        if (width <= 0 || height <= 0) return;
+
+        double sidePanel = (width - RootGrid.Padding.HorizontalThickness - RootGrid.ColumnSpacing) / 2;
+        Arrange(landscape: width > height && sidePanel >= MinSidePanelWidth);
+        LimitControls();
+    }
+
+    private void Panel_OnSizeChanged(object? sender, EventArgs e) => LimitControls();
+
+    // Stacked: the board and the controls share what the header leaves. The board keeps at least MinBoardSide of it;
+    // the controls take the rest and scroll if that is not enough. Worked out from their sizes as laid out.
+    private void LimitControls()
+    {
+        bool sideBySide = RootGrid.ColumnDefinitions.Count == 2;
+        if (sideBySide)
+        {
+            ControlsPanel.MaximumHeightRequest = double.PositiveInfinity;
+            return;
+        }
+        if (BoardHost.Height < 0 || ControlsPanel.Height <= 0) return;
+
+        double shared = BoardHost.Height + ControlsPanel.Height;
+        double limit = Math.Max(Math.Floor(shared - MinBoardSide), 48);
+        if (Math.Abs(limit - ControlsPanel.MaximumHeightRequest) > 1) ControlsPanel.MaximumHeightRequest = limit;
     }
 
     // Tall page: header, board, controls from top to bottom. Wide page: board on the left, the other two on the right.
@@ -95,6 +124,8 @@ public partial class PowerUpPage : ContentPage
 
     private void BoardHost_OnSizeChanged(object? sender, EventArgs e)
     {
+        LimitControls();
+
         double side = Math.Min(Math.Min(BoardHost.Width, BoardHost.Height), 520);
         if (side <= 0) return;
 
@@ -234,7 +265,8 @@ public partial class PowerUpPage : ContentPage
                     $"You reached {game.Target:N0}!",
                     $"Score: {game.Score:N0}\nHighest tile ever: {_session.BestTile:N0}",
                     "New game", "Keep going");
-                if (newGame) _session.NewGame();
+                // The win message's "New game" asks first, like the New Game button; "Cancel" there keeps going.
+                if (newGame && await ConfirmNewGameAsync()) _session.NewGame();
                 else _session.KeepGoing();
                 Render();
                 game = _session.Game;
@@ -268,23 +300,24 @@ public partial class PowerUpPage : ContentPage
     {
         if (_messageOpen) return;
 
-        PowerUpGame game = _session.Game;
-        if (game.Score > 0 && game.Status != PowerUpStatus.Lost)
+        _messageOpen = true;
+        try
         {
-            _messageOpen = true;
-            try
-            {
-                if (!await DisplayAlertAsync("Start a new game?", "Your current game will be lost.", "New game", "Cancel")) return;
-            }
-            finally
-            {
-                _messageOpen = false;
-            }
+            if (!await ConfirmNewGameAsync()) return;
+        }
+        finally
+        {
+            _messageOpen = false;
         }
 
         _session.NewGame();
         Render();
     }
+
+    // True if the game may be replaced: nothing would be lost, or the player said yes.
+    private async Task<bool> ConfirmNewGameAsync() =>
+        !_session.NewGameNeedsConfirmation
+        || await DisplayAlertAsync("Start a new game?", "Your current game will be lost.", "New game", "Cancel");
 
     private async void GoalPicker_OnSelectedIndexChanged(object? sender, EventArgs e)
     {

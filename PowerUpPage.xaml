@@ -24,7 +24,8 @@
 
         <!-- Takes the space that is left; the board is the largest square that fits in it. -->
         <Grid x:Name="BoardHost" SizeChanged="BoardHost_OnSizeChanged">
-            <Border x:Name="BoardFrame" StrokeThickness="0" Padding="6"
+            <!-- Always left to right: column 1 is on the left in every language, so a swipe moves tiles the way the finger goes. -->
+            <Border x:Name="BoardFrame" StrokeThickness="0" Padding="6" FlowDirection="LeftToRight"
                     HorizontalOptions="Center" VerticalOptions="Center">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="10" />
@@ -38,9 +39,9 @@
             </Border>
         </Grid>
 
-        <ScrollView x:Name="ControlsPanel">
+        <ScrollView x:Name="ControlsPanel" SizeChanged="Panel_OnSizeChanged">
             <VerticalStackLayout Spacing="12">
-                <Grid ColumnDefinitions="*,Auto,Auto,Auto,*" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="6">
+                <Grid FlowDirection="LeftToRight" ColumnDefinitions="*,Auto,Auto,Auto,*" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="6">
                     <Button Grid.Row="0" Grid.Column="2" Text="↑" Clicked="SlideUp_OnClicked"
                             WidthRequest="64" HeightRequest="48" FontSize="22" FontAutoScalingEnabled="False"
                             SemanticProperties.Description="Slide up" />

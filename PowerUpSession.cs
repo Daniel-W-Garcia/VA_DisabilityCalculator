@@ -50,6 +50,9 @@ public sealed class PowerUpSession
     /// <summary>The highest tile ever reached.</summary>
     public int BestTile { get; private set; }
 
+    /// <summary>True when starting a new game would throw away progress the player has not been told is over.</summary>
+    public bool NewGameNeedsConfirmation => Game.Score > 0 && Game.Status != PowerUpStatus.Lost;
+
     public bool Slide(SlideDirection direction)
     {
         if (!Game.Slide(direction)) return false;

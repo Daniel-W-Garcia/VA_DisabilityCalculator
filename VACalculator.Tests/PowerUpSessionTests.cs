@@ -200,4 +200,34 @@ public class PowerUpSessionTests
         Assert.Equal(0, session.BestScore);
         Assert.Equal(2, session.BestTile); // the new game's own highest tile
     }
+
+    // ---- Asking before a game is thrown away ----
+
+    [Fact]
+    public void A_game_with_a_score_is_not_thrown_away_without_asking()
+    {
+        var session = new PowerUpSession(StoreWithGame(PowerUpGameTests.WithFirstRow(2, 2, 0, 0), 1024, score: 40), LastCellAndATwo);
+
+        Assert.True(session.NewGameNeedsConfirmation);
+    }
+
+    [Fact]
+    public void A_won_game_is_not_thrown_away_without_asking()
+    {
+        var session = new PowerUpSession(StoreWithGame(PowerUpGameTests.WithFirstRow(1024, 2, 0, 0), 1024, score: 9000), LastCellAndATwo);
+
+        Assert.Equal(PowerUpStatus.Won, session.Game.Status);
+        Assert.True(session.NewGameNeedsConfirmation);
+    }
+
+    [Fact]
+    public void A_lost_game_or_one_with_no_score_is_replaced_without_asking()
+    {
+        var lost = new PowerUpSession(StoreWithGame(PowerUpGameTests.FullWithNoEqualNeighbours, 1024, score: 300), LastCellAndATwo);
+        var fresh = new PowerUpSession(new MemoryStore(), LastCellAndATwo);
+
+        Assert.Equal(PowerUpStatus.Lost, lost.Game.Status);
+        Assert.False(lost.NewGameNeedsConfirmation);
+        Assert.False(fresh.NewGameNeedsConfirmation);
+    }
 }
