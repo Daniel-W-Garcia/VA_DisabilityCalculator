@@ -35,6 +35,7 @@
     <Compile Include="..\SudokuSession.cs" Link="SudokuSession.cs" />
     <Compile Include="..\MessageGate.cs" Link="MessageGate.cs" />
     <Compile Include="..\SudokuText.cs" Link="SudokuText.cs" />
+    <Compile Include="..\SudokuStyle.cs" Link="SudokuStyle.cs" />
   </ItemGroup>
 
   <!-- VA's Combined Ratings Table (38 CFR 4.25, Table I), used to check every cell against RatingCombiner. -->
