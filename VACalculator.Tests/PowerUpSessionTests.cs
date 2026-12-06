@@ -4,7 +4,7 @@ namespace VACalculator.Tests;
 
 public class PowerUpSessionTests
 {
-    private sealed class MemoryStore : IPowerUpStore
+    private sealed class MemoryStore : IGameStore
     {
         public Dictionary<string, string> Values { get; } = [];
         public string? Get(string key) => Values.GetValueOrDefault(key);

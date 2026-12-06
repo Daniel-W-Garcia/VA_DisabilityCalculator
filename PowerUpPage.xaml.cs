@@ -7,7 +7,7 @@ public partial class PowerUpPage : ContentPage
     // How far a finger travels on the board before it counts as a swipe.
     private const double SwipeDistance = 24;
 
-    private readonly PowerUpSession _session = new(new PreferencesStore(), Random.Shared.Next);
+    private readonly PowerUpSession _session = new(new PreferencesGameStore(), Random.Shared.Next);
     private readonly Border[] _cells = new Border[PowerUpGame.Size * PowerUpGame.Size];
     private readonly Label[] _numbers = new Label[PowerUpGame.Size * PowerUpGame.Size];
 
@@ -485,12 +485,5 @@ public partial class PowerUpPage : ContentPage
         Render();
         SemanticScreenReader.Announce($"Goal {_goalNames[picked.Value]}.");
         await ShowWinOrLossAsync(); // the board may already meet the new goal
-    }
-
-    /// <summary>Keeps the game in the app's own preferences on the phone. Needs no permission.</summary>
-    private sealed class PreferencesStore : IPowerUpStore
-    {
-        public string? Get(string key) => Preferences.Default.Get<string?>(key, null);
-        public void Set(string key, string value) => Preferences.Default.Set(key, value);
     }
 }

@@ -2,13 +2,6 @@ using System.Globalization;
 
 namespace VACalculatorApp;
 
-/// <summary>Where Power Up keeps what it remembers between visits. Text values under text keys.</summary>
-public interface IPowerUpStore
-{
-    string? Get(string key);
-    void Set(string key, string value);
-}
-
 /// <summary>
 /// The Power Up game in progress together with what outlives a single game: the goal the player chose,
 /// the best score and the highest tile ever reached. Everything is saved after every change.
@@ -22,12 +15,12 @@ public sealed class PowerUpSession
     private const string BestScoreKey = "powerup.bestScore";
     private const string BestTileKey = "powerup.bestTile";
 
-    private readonly IPowerUpStore _store;
+    private readonly IGameStore _store;
     private readonly Func<int, int> _nextRandom;
 
     /// <summary>Continues the saved game, or starts one at the chosen goal if there is none or it cannot be read.</summary>
     /// <param name="nextRandom">Given n, returns a number from 0 to n - 1.</param>
-    public PowerUpSession(IPowerUpStore store, Func<int, int> nextRandom)
+    public PowerUpSession(IGameStore store, Func<int, int> nextRandom)
     {
         _store = store;
         _nextRandom = nextRandom;
