@@ -1,4 +1,4 @@
-# Number puzzle: slide, merge, double (working name "Double Up")
+# Power Up: a slide, merge and double number puzzle
 
 Status: awaiting approval
 Date: 2026-12-05
@@ -113,7 +113,7 @@ another game's name, colours, typeface or layout.
 
 ```
 ┌──────────────────────────────┐
-│ ←  Double Up                 │
+│ ←  Power Up                  │
 │ Score 1,284      Best 5,120  │
 │ Goal [ 2048 ▾ ]  Top tile 128│
 │ ┌─────┬─────┬─────┬─────┐    │
@@ -148,8 +148,9 @@ another game's name, colours, typeface or layout.
 - "Top tile" is the highest tile in this game. "Best" is the best score
   ever. The highest tile ever reached is shown with the win and loss
   messages.
-- Games card: name "Double Up", description "Slide the tiles. Equal tiles
-  merge and double.", route `doubleup`.
+- Games card: name "Power Up" (the owner's choice, 2026-12-05: the tiles
+  are powers of two), description "Slide the tiles. Equal tiles merge and
+  double.", route `powerup`.
 
 ## Saved on the phone
 
@@ -181,7 +182,6 @@ build still declares no permissions.
 
 Claude's calls. Each can be changed.
 
-- **Name "Double Up"** is a placeholder until the owner picks one.
 - **Default goal 1024**, the shortest game, since games are a small extra.
 - **"Keep going" raises this game's target to the next step not yet
   reached** rather than switching to Endless, and leaves the player's
