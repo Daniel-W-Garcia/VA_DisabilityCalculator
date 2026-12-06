@@ -1,6 +1,6 @@
 # Sudoku
 
-Status: waiting for the owner's approval
+Status: approved 2026-12-05
 Date: 2026-12-05
 
 ## Why
