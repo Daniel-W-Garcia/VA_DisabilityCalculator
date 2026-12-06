@@ -71,7 +71,10 @@ public partial class SudokuPage : ContentPage
         UpdateClock();
 
         if (_session.Game is null) await MakePuzzleAsync(_session.Level); // the first visit, or a save that could not be read
-        else await ShowSolvedAsync();                                     // a message that was never answered is shown again
+        else if (Handler is not null) await ShowSolvedAsync();            // a message that was never answered is shown again
+
+        // A page opened for the first time has no window yet. A message asked for now would be held back and shown
+        // on top of the one OnLoaded shows, with its answer ignored; OnLoaded alone shows it.
     }
 
     protected override void OnDisappearing()

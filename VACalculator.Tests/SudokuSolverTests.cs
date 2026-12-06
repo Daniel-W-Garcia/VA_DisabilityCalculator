@@ -79,6 +79,45 @@ public class SudokuSolverTests
         Assert.False(SudokuSolver.BreaksARule(new int[81]));
     }
 
+    /// <summary>Twelve givens that break no rule. Far too few for one solution, and slow to search blindly.</summary>
+    internal const string TooOpen = "000000010000004000000000000705301000000090000000000040020000000500000000030400000";
+
+    [Fact]
+    public void A_grid_too_open_to_search_is_given_up_on_and_is_not_a_puzzle()
+    {
+        Task<int> counting = Task.Run(() => SudokuSolver.CountSolutions(Grid(TooOpen)));
+
+        Assert.True(counting.Wait(TimeSpan.FromSeconds(5)), "no answer after 5 seconds");
+        Assert.True(counting.Result == SudokuSolver.GaveUp || counting.Result >= 2, $"counted {counting.Result}");
+        Assert.Null(SudokuSolver.Solve(Grid(TooOpen)));
+        Assert.False(SudokuGrader.FinishesWith(Grid(TooOpen), SudokuReasoning.Beyond));
+    }
+
+    [Fact]
+    public void Real_puzzles_are_counted_within_the_budget()
+    {
+        // One of the hardest puzzles published uses about a quarter of it; an ordinary one a tiny part.
+        Assert.Equal(1, SudokuSolver.CountSolutions(Grid(SudokuGraderTests.VeryHard), 2, out int steps));
+        Assert.InRange(steps, 1, SudokuSolver.MostSearchSteps / 2);
+        Assert.Equal(1, SudokuSolver.CountSolutions(Grid(Puzzle), 2, out steps));
+        Assert.InRange(steps, 1, SudokuSolver.MostSearchSteps / 100);
+        Assert.Equal(Grid(SudokuGraderTests.VeryHard).Length, SudokuSolver.Solve(Grid(SudokuGraderTests.VeryHard))!.Length);
+    }
+
+    [Fact]
+    public void Every_puzzle_the_maker_gives_can_be_started_as_a_game()
+    {
+        foreach (SudokuLevel level in Enum.GetValues<SudokuLevel>())
+        {
+            for (int seed = 1; seed <= 25; seed++)
+            {
+                SudokuPuzzle puzzle = SudokuMakerTests.Made(level, seed);
+                SudokuGame game = SudokuGame.Start(puzzle.Givens, puzzle.Level);
+                Assert.NotNull(SudokuGame.TryRestore(game.Save()));
+            }
+        }
+    }
+
     [Fact]
     public void Solving_does_not_change_the_grid_it_is_given()
     {

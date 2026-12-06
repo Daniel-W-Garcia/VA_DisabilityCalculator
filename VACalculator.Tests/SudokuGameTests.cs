@@ -615,6 +615,18 @@ public class SudokuGameTests
     }
 
     [Fact]
+    public void A_save_whose_givens_are_too_open_to_search_is_refused_without_a_long_wait()
+    {
+        string notes = string.Join(',', Enumerable.Repeat("0", 81));
+        string saved = $"1;0;12;00;{SudokuSolverTests.TooOpen};{SudokuSolverTests.TooOpen};{notes};";
+
+        Task<SudokuGame?> restoring = Task.Run(() => SudokuGame.TryRestore(saved));
+
+        Assert.True(restoring.Wait(TimeSpan.FromSeconds(5)), "no answer after 5 seconds");
+        Assert.Null(restoring.Result);
+    }
+
+    [Fact]
     public void The_save_the_damaged_ones_are_made_from_is_itself_good()
     {
         Assert.NotNull(SudokuGame.TryRestore(GameInProgress().Save()));

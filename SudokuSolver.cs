@@ -8,6 +8,16 @@ public static class SudokuSolver
     public const int Side = 9;
     public const int CellCount = Side * Side;
 
+    /// <summary>What <see cref="CountSolutions(IReadOnlyList{int}, int)"/> answers when the search was given up.</summary>
+    public const int GaveUp = -1;
+
+    /// <summary>
+    /// How many times a search may try a cell before it is given up. Most puzzles need under two hundred and the
+    /// hardest known about 25,000. A grid with far too few numbers to be a puzzle could otherwise take minutes. A
+    /// puzzle the maker accepts has been counted within this budget, so it always will be.
+    /// </summary>
+    internal const int MostSearchSteps = 100_000;
+
     private const int AllDigits = 0b1_1111_1111; // one bit for each of 1 to 9
 
     /// <summary>The 27 groups that must each hold 1 to 9 once: nine rows, nine columns, nine boxes.</summary>
@@ -53,14 +63,22 @@ public static class SudokuSolver
         return false;
     }
 
-    /// <summary>How many ways the grid can be finished, counting no further than <paramref name="stopAt"/>.</summary>
-    public static int CountSolutions(IReadOnlyList<int> grid, int stopAt = 2)
+    /// <summary>
+    /// How many ways the grid can be finished, counting no further than <paramref name="stopAt"/>.
+    /// <see cref="GaveUp"/> if the grid is so open that the search was given up before it could tell.
+    /// </summary>
+    public static int CountSolutions(IReadOnlyList<int> grid, int stopAt = 2) => CountSolutions(grid, stopAt, out _);
+
+    /// <param name="steps">How much of the search's budget was used.</param>
+    internal static int CountSolutions(IReadOnlyList<int> grid, int stopAt, out int steps)
     {
+        steps = 0;
         if (BreaksARule(grid)) return 0;
 
-        int found = 0;
-        Search(grid.ToArray(), null, ref found, stopAt, null);
-        return found;
+        int found = 0, left = MostSearchSteps;
+        Search(grid.ToArray(), null, ref found, stopAt, null, ref left);
+        steps = MostSearchSteps - Math.Max(left, 0);
+        return found < stopAt && left < 0 ? GaveUp : found;
     }
 
     /// <summary>The solution, when there is exactly one. Otherwise null.</summary>
@@ -68,25 +86,28 @@ public static class SudokuSolver
     {
         if (BreaksARule(grid)) return null;
 
-        int found = 0;
+        int found = 0, left = MostSearchSteps;
         int[]? first = null;
-        Search(grid.ToArray(), null, ref found, 2, solution => first ??= solution);
-        return found == 1 ? first : null;
+        Search(grid.ToArray(), null, ref found, 2, solution => first ??= solution, ref left);
+        return found == 1 && left >= 0 ? first : null;
     }
 
     /// <summary>A full valid grid chosen at random.</summary>
     /// <param name="nextRandom">Given n, returns a number from 0 to n - 1.</param>
     public static int[] Fill(Func<int, int> nextRandom)
     {
-        int found = 0;
+        int found = 0, left = int.MaxValue; // an empty grid fills almost without going back
         int[]? full = null;
-        Search(new int[CellCount], nextRandom, ref found, 1, solution => full = solution);
+        Search(new int[CellCount], nextRandom, ref found, 1, solution => full = solution, ref left);
         return full!;
     }
 
     // Fills the emptiest-choice cell first and tries each digit that fits, in order or (with nextRandom) in random order.
-    private static void Search(int[] grid, Func<int, int>? nextRandom, ref int found, int stopAt, Action<int[]>? onSolution)
+    // Stops, with left below zero, once it has been entered more often than the budget allows.
+    private static void Search(int[] grid, Func<int, int>? nextRandom, ref int found, int stopAt, Action<int[]>? onSolution, ref int left)
     {
+        if (--left < 0) return;
+
         int best = -1, bestChoices = 0, fewest = int.MaxValue;
         for (int cell = 0; cell < CellCount; cell++)
         {
@@ -126,8 +147,8 @@ public static class SudokuSolver
         foreach (int digit in digits)
         {
             grid[best] = digit;
-            Search(grid, nextRandom, ref found, stopAt, onSolution);
-            if (found >= stopAt) break;
+            Search(grid, nextRandom, ref found, stopAt, onSolution, ref left);
+            if (found >= stopAt || left < 0) break;
         }
         grid[best] = 0;
     }
