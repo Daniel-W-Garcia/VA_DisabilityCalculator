@@ -19,7 +19,7 @@ public class PowerUpGameTests
 
     internal static int[] WithFirstRow(params int[] row) => [.. row, .. new int[12]];
 
-    private static int[] WithFirstColumn(params int[] column)
+    internal static int[] WithFirstColumn(params int[] column)
     {
         var cells = new int[16];
         for (int row = 0; row < 4; row++) cells[row * 4] = column[row];
@@ -665,5 +665,114 @@ public class PowerUpGameTests
         Assert.Throws<ArgumentException>(() => Game(new int[16]));
         Assert.Throws<ArgumentException>(() => Game(WithFirstRow(262144, 2, 0, 0)));
         Assert.Equal(131072, Game(WithFirstRow(131072, 2, 0, 0)).HighestTile);
+    }
+
+    // ---- Where each tile went (what the screen animates) ----
+
+    private static (int From, int To)[] Moves(PowerUpGame game) => game.LastMoves.Select(move => (move.From, move.To)).ToArray();
+
+    [Fact]
+    public void A_slide_reports_where_each_tile_went()
+    {
+        var game = Game(WithFirstRow(0, 2, 0, 4));
+
+        game.Slide(SlideDirection.Left);
+
+        Assert.Equal([(1, 0), (3, 1)], Moves(game));
+    }
+
+    [Fact]
+    public void Two_tiles_that_merge_both_end_in_the_same_cell()
+    {
+        var game = Game(WithFirstRow(2, 2, 4, 4));
+
+        game.Slide(SlideDirection.Left);
+
+        Assert.Equal([(0, 0), (1, 0), (2, 1), (3, 1)], Moves(game));
+    }
+
+    [Fact]
+    public void A_tile_that_stays_where_it_is_is_reported_too()
+    {
+        var game = Game(WithFirstRow(8, 0, 0, 2));
+
+        game.Slide(SlideDirection.Left);
+
+        Assert.Equal([(0, 0), (3, 1)], Moves(game));
+    }
+
+    [Theory]
+    [InlineData(SlideDirection.Right, 0, 3)]
+    [InlineData(SlideDirection.Down, 0, 12)]
+    [InlineData(SlideDirection.Up, 0, 0)]
+    public void Tiles_are_followed_in_every_direction(SlideDirection direction, int from, int to)
+    {
+        // A 2 in the top left corner and a 4 in the bottom right, so every direction moves something.
+        int[] cells = new int[16];
+        cells[0] = 2;
+        cells[15] = 4;
+        var game = Game(cells, random: Scripted(5, 5));
+
+        Assert.True(game.Slide(direction));
+
+        Assert.Contains((from, to), Moves(game));
+        Assert.Equal(2, game.LastMoves.Count);
+    }
+
+    [Fact]
+    public void A_game_that_has_not_moved_or_has_taken_its_move_back_reports_nothing()
+    {
+        var game = Game(WithFirstRow(0, 2, 0, 4));
+        Assert.Empty(game.LastMoves);
+
+        game.Slide(SlideDirection.Left);
+        Assert.NotEmpty(game.LastMoves);
+
+        game.Undo();
+        Assert.Empty(game.LastMoves);
+    }
+
+    [Fact]
+    public void A_slide_that_changes_nothing_leaves_the_last_report_alone()
+    {
+        // The new tile appears at the left edge of the second row, so a second slide left moves nothing.
+        var game = Game(WithFirstRow(0, 2, 0, 4), random: Scripted(2, 5));
+        game.Slide(SlideDirection.Left);
+        var before = Moves(game);
+
+        Assert.False(game.Slide(SlideDirection.Left));
+
+        Assert.Equal(before, Moves(game));
+    }
+
+    [Fact]
+    public void The_reported_moves_account_for_every_tile_on_the_new_board()
+    {
+        SlideDirection[] directions = [SlideDirection.Left, SlideDirection.Up, SlideDirection.Right, SlideDirection.Down];
+        var random = new Random(11);
+
+        for (int round = 0; round < 20; round++)
+        {
+            var game = new PowerUpGame(PowerUpGame.Endless, random.Next);
+            for (int step = 0; step < 600 && game.Status != PowerUpStatus.Lost; step++)
+            {
+                int[] before = game.Cells.ToArray();
+                if (!game.Slide(directions[random.Next(4)])) continue;
+
+                // Every tile that was on the board is reported once, from its own cell.
+                Assert.Equal(
+                    Enumerable.Range(0, 16).Where(index => before[index] != 0),
+                    game.LastMoves.Select(move => move.From).Order());
+
+                // Each cell now holds what arrived in it; the one cell nothing arrived in that is not empty is the new tile.
+                for (int cell = 0; cell < 16; cell++)
+                {
+                    int arrived = game.LastMoves.Where(move => move.To == cell).Sum(move => before[move.From]);
+                    if (cell == game.LastSpawnIndex) Assert.Equal(0, arrived);
+                    else Assert.Equal(game.Cells[cell], arrived);
+                    Assert.True(game.LastMoves.Count(move => move.To == cell) <= 2);
+                }
+            }
+        }
     }
 }

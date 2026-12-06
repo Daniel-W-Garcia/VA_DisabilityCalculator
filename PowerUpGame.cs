@@ -5,6 +5,9 @@ namespace VACalculatorApp;
 public enum SlideDirection { Up, Down, Left, Right }
 
 /// <summary><see cref="Won"/> means the target has been reached and the player has not yet answered "keep going or new game".</summary>
+/// <summary>One tile's part in a slide: the cell it was in and the cell it ended in. Two tiles that merged share an end cell.</summary>
+public readonly record struct TileMove(int From, int To);
+
 public enum PowerUpStatus { Playing, Won, Lost }
 
 /// <summary>
@@ -187,8 +190,15 @@ public sealed class PowerUpGame
         Score = _undoScore;
         _undoCells = null;
         LastSpawnIndex = -1;
+        LastMoves = [];
         return true;
     }
+
+    /// <summary>
+    /// Where every tile went in the last slide, in board order of where it started; a tile that stayed put is listed too.
+    /// Empty when no slide has happened since the game was set up or a move was taken back.
+    /// </summary>
+    public IReadOnlyList<TileMove> LastMoves { get; private set; } = [];
 
     /// <summary>The cell the newest tile appeared in, or -1 if no tile has appeared since the game was set up.</summary>
     public int LastSpawnIndex { get; private set; } = -1;
@@ -201,8 +211,11 @@ public sealed class PowerUpGame
     {
         if (Status != PowerUpStatus.Playing) return false;
 
-        int[] cells = Slid(_cells, direction, out int gained);
+        var moves = new List<TileMove>();
+        int[] cells = Slid(_cells, direction, out int gained, moves);
         if (cells.SequenceEqual(_cells)) return false;
+
+        LastMoves = moves.OrderBy(move => move.From).ToArray();
 
         _undoCells = _cells;
         _undoScore = Score;
@@ -213,16 +226,22 @@ public sealed class PowerUpGame
     }
 
     // The board after every tile has slid toward one edge, before any new tile appears, and the points that earned.
-    private static int[] Slid(int[] board, SlideDirection direction, out int gained)
+    // When "moves" is given, it receives where each tile went.
+    private static int[] Slid(int[] board, SlideDirection direction, out int gained, List<TileMove>? moves = null)
     {
         int[] cells = (int[])board.Clone();
+        var endsAt = new int[Size];
         gained = 0;
 
         for (int line = 0; line < Size; line++)
         {
             int[] indexes = LineIndexes(direction, line);
-            int[] slid = SlideLine(indexes.Select(index => cells[index]).ToArray(), ref gained);
-            for (int i = 0; i < Size; i++) cells[indexes[i]] = slid[i];
+            int[] slid = SlideLine(indexes.Select(index => board[index]).ToArray(), endsAt, ref gained);
+            for (int i = 0; i < Size; i++)
+            {
+                cells[indexes[i]] = slid[i];
+                if (board[indexes[i]] != 0) moves?.Add(new TileMove(indexes[i], indexes[endsAt[i]]));
+            }
         }
         return cells;
     }
@@ -245,14 +264,16 @@ public sealed class PowerUpGame
     }
 
     // Tiles close up toward the start of the line. Two equal neighbours merge once: 2 2 2 2 gives 4 4, not 8.
-    private static int[] SlideLine(int[] line, ref int gained)
+    // endsAt[i] receives the place in the line where the tile at place i ends up.
+    private static int[] SlideLine(int[] line, int[] endsAt, ref int gained)
     {
         var result = new int[Size];
         int next = 0;
         bool lastWasMerged = false;
 
-        foreach (int value in line)
+        for (int place = 0; place < Size; place++)
         {
+            int value = line[place];
             if (value == 0) continue;
 
             if (next > 0 && result[next - 1] == value && !lastWasMerged)
@@ -260,9 +281,11 @@ public sealed class PowerUpGame
                 result[next - 1] = value * 2;
                 gained += value * 2;
                 lastWasMerged = true;
+                endsAt[place] = next - 1;
             }
             else
             {
+                endsAt[place] = next;
                 result[next++] = value;
                 lastWasMerged = false;
             }

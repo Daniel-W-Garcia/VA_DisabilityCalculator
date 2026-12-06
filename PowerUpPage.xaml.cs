@@ -11,6 +11,14 @@ public partial class PowerUpPage : ContentPage
     private readonly Border[] _cells = new Border[PowerUpGame.Size * PowerUpGame.Size];
     private readonly Label[] _numbers = new Label[PowerUpGame.Size * PowerUpGame.Size];
 
+    // Under every cell, the colour of an empty one; over them, copies of the tiles used only while they slide.
+    private readonly Border[] _wells = new Border[PowerUpGame.Size * PowerUpGame.Size];
+    private readonly Border[] _flying = new Border[PowerUpGame.Size * PowerUpGame.Size];
+    private readonly Label[] _flyingNumbers = new Label[PowerUpGame.Size * PowerUpGame.Size];
+
+    private const uint SlideTime = 100;  // milliseconds a tile takes to reach its place
+    private int _moveRound;              // raised whenever the board is redrawn; a slide from an earlier round stops
+
     // The board never gets less than this; on a short screen the controls scroll instead.
     private const double MinBoardSide = 160;
 
@@ -163,33 +171,64 @@ public partial class PowerUpPage : ContentPage
 
     private void BuildCells()
     {
+        // Three layers, added in this order so each draws over the one before.
         for (int index = 0; index < _cells.Length; index++)
         {
-            var number = new Label
-            {
-                FontAttributes = FontAttributes.Bold,
-                FontAutoScalingEnabled = false, // sized to the tile instead
-                HorizontalTextAlignment = TextAlignment.Center,
-                VerticalTextAlignment = TextAlignment.Center,
-                LineBreakMode = LineBreakMode.NoWrap,
-            };
-            var cell = new Border
-            {
-                StrokeThickness = 0,
-                StrokeShape = new RoundRectangle { CornerRadius = 6 },
-                Content = number,
-            };
-
-            _numbers[index] = number;
-            _cells[index] = cell;
-            BoardGrid.Add(cell, column: index % PowerUpGame.Size, row: index / PowerUpGame.Size);
+            _wells[index] = NewTile(out _);
+            Place(_wells[index], index);
         }
+        for (int index = 0; index < _cells.Length; index++)
+        {
+            _cells[index] = NewTile(out _numbers[index]);
+            Place(_cells[index], index);
+        }
+        for (int index = 0; index < _cells.Length; index++)
+        {
+            _flying[index] = NewTile(out _flyingNumbers[index]);
+            _flying[index].IsVisible = false;
+            _flying[index].InputTransparent = true;
+            AutomationProperties.SetIsInAccessibleTree(_flying[index], false);
+            AutomationProperties.SetIsInAccessibleTree(_flyingNumbers[index], false);
+            Place(_flying[index], index);
+        }
+
+        void Place(View tile, int index) => BoardGrid.Add(tile, column: index % PowerUpGame.Size, row: index / PowerUpGame.Size);
+    }
+
+    private static Border NewTile(out Label number)
+    {
+        number = new Label
+        {
+            FontAttributes = FontAttributes.Bold,
+            FontAutoScalingEnabled = false, // sized to the tile instead
+            HorizontalTextAlignment = TextAlignment.Center,
+            VerticalTextAlignment = TextAlignment.Center,
+            LineBreakMode = LineBreakMode.NoWrap,
+        };
+        return new Border
+        {
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 6 },
+            Content = number,
+        };
+    }
+
+    private void Paint(Border tile, Label number, int value, bool dark)
+    {
+        var (background, text) = PowerUpTileStyle.Colors(value, dark);
+
+        tile.BackgroundColor = value == 0 ? Colors.Transparent : Color.FromArgb(background);
+        number.Text = value == 0 ? "" : value.ToString();
+        number.TextColor = Color.FromArgb(text);
+        number.FontSize = PowerUpTileStyle.NumberSize(Math.Max(value, 2), _tileSize);
     }
 
     private void Render()
     {
         PowerUpGame game = _session.Game;
         bool dark = Application.Current?.RequestedTheme == AppTheme.Dark;
+
+        EndMovement();
 
         ScoreLabel.Text = $"Score: {game.Score:N0}";
         BestLabel.Text = $"Best: {_session.BestScore:N0}";
@@ -200,19 +239,82 @@ public partial class PowerUpPage : ContentPage
 
         BoardFrame.BackgroundColor = Color.FromArgb(PowerUpTileStyle.BoardColor(dark));
 
+        Color empty = Color.FromArgb(PowerUpTileStyle.Colors(0, dark).Background);
         for (int index = 0; index < _cells.Length; index++)
         {
             int value = game.Cells[index];
-            var (background, text) = PowerUpTileStyle.Colors(value, dark);
-
-            _cells[index].BackgroundColor = Color.FromArgb(background);
-            _numbers[index].Text = value == 0 ? "" : value.ToString();
-            _numbers[index].TextColor = Color.FromArgb(text);
-            _numbers[index].FontSize = PowerUpTileStyle.NumberSize(Math.Max(value, 2), _tileSize);
+            _wells[index].BackgroundColor = empty;
+            Paint(_cells[index], _numbers[index], value, dark);
 
             string place = $"Row {index / PowerUpGame.Size + 1}, column {index % PowerUpGame.Size + 1}";
             SemanticProperties.SetDescription(_numbers[index], value == 0 ? $"{place}, empty" : $"{place}, {value}");
         }
+    }
+
+    // ---- Movement ----
+
+    // Puts every tile at rest in its cell, whatever was on its way.
+    private void EndMovement()
+    {
+        _moveRound++;
+        for (int index = 0; index < _cells.Length; index++)
+        {
+            _flying[index].CancelAnimations();
+            _flying[index].IsVisible = false;
+            _cells[index].CancelAnimations();
+            _cells[index].Scale = 1;
+            _cells[index].Opacity = 1;
+        }
+    }
+
+    // The board already shows the new position. This hides it for a moment and plays how it came about:
+    // each tile slides from where it was to where it went, merged tiles give a small bump, the new tile grows in.
+    private async Task ShowMoveAsync(int[] before)
+    {
+        EndMovement();
+        int round = _moveRound;
+
+        PowerUpGame game = _session.Game;
+        bool dark = Application.Current?.RequestedTheme == AppTheme.Dark;
+        double step = _tileSize + BoardGrid.ColumnSpacing;
+        var slides = new List<Task>();
+
+        for (int index = 0; index < _cells.Length; index++) _cells[index].Opacity = 0;
+
+        int used = 0;
+        foreach (TileMove move in game.LastMoves)
+        {
+            Border tile = _flying[used];
+            Paint(tile, _flyingNumbers[used], before[move.From], dark);
+            used++;
+
+            Grid.SetRow(tile, move.From / PowerUpGame.Size);
+            Grid.SetColumn(tile, move.From % PowerUpGame.Size);
+            tile.TranslationX = 0;
+            tile.TranslationY = 0;
+            tile.IsVisible = true;
+
+            if (move.From == move.To) continue;
+            double across = (move.To % PowerUpGame.Size - move.From % PowerUpGame.Size) * step;
+            double down = (move.To / PowerUpGame.Size - move.From / PowerUpGame.Size) * step;
+            slides.Add(tile.TranslateToAsync(across, down, SlideTime, Easing.CubicOut));
+        }
+
+        await Task.WhenAll(slides);
+        if (round != _moveRound) return; // the board was redrawn meanwhile: a newer move, an undo, a new game
+
+        EndMovement();
+        foreach (var merged in game.LastMoves.GroupBy(move => move.To).Where(group => group.Count() > 1))
+        {
+            _ = Settle(_cells[merged.Key], from: 1.14);
+        }
+        if (game.LastSpawnIndex >= 0) _ = Settle(_cells[game.LastSpawnIndex], from: 0.6);
+    }
+
+    private static async Task Settle(View cell, double from)
+    {
+        cell.Scale = from;
+        await cell.ScaleToAsync(1, 110, Easing.CubicOut);
     }
 
     // ---- Moves ----
@@ -253,7 +355,10 @@ public partial class PowerUpPage : ContentPage
 
     private async void Slide(SlideDirection direction)
     {
-        if (_messageOpen || !_session.Slide(direction)) return;
+        if (_messageOpen) return;
+
+        int[] before = _session.Game.Cells.ToArray();
+        if (!_session.Slide(direction)) return;
 
         Render();
 
@@ -261,18 +366,12 @@ public partial class PowerUpPage : ContentPage
         int spawned = game.LastSpawnIndex;
         if (spawned >= 0)
         {
-            _ = PopIn(_cells[spawned]);
             SemanticScreenReader.Announce(
                 $"Score {game.Score}. New {game.Cells[spawned]} in row {spawned / PowerUpGame.Size + 1}, column {spawned % PowerUpGame.Size + 1}.");
         }
 
+        await ShowMoveAsync(before);
         await ShowWinOrLossAsync();
-    }
-
-    private static async Task PopIn(View cell)
-    {
-        cell.Scale = 0.6;
-        await cell.ScaleToAsync(1, 90, Easing.CubicOut);
     }
 
     // ---- Messages ----
