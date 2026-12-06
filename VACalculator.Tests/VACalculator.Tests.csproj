@@ -24,6 +24,7 @@
     <Compile Include="..\Veteran.cs" Link="Veteran.cs" />
     <Compile Include="..\BilateralSummary.cs" Link="BilateralSummary.cs" />
     <Compile Include="..\GameCatalog.cs" Link="GameCatalog.cs" />
+    <Compile Include="..\PowerUpGame.cs" Link="PowerUpGame.cs" />
   </ItemGroup>
 
   <!-- VA's Combined Ratings Table (38 CFR 4.25, Table I), used to check every cell against RatingCombiner. -->
