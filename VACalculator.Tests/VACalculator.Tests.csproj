@@ -28,6 +28,7 @@
     <Compile Include="..\PowerUpSession.cs" Link="PowerUpSession.cs" />
     <Compile Include="..\PowerUpTileStyle.cs" Link="PowerUpTileStyle.cs" />
     <Compile Include="..\SudokuSolver.cs" Link="SudokuSolver.cs" />
+    <Compile Include="..\SudokuGrader.cs" Link="SudokuGrader.cs" />
   </ItemGroup>
 
   <!-- VA's Combined Ratings Table (38 CFR 4.25, Table I), used to check every cell against RatingCombiner. -->
