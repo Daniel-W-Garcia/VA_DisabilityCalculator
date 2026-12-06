@@ -2,6 +2,9 @@ namespace VACalculatorApp;
 
 public enum SlideDirection { Up, Down, Left, Right }
 
+/// <summary><see cref="Won"/> means the target has been reached and the player has not yet answered "keep going or new game".</summary>
+public enum PowerUpStatus { Playing, Won, Lost }
+
 /// <summary>
 /// The rules of Power Up: a 4x4 board where a move slides every tile toward one edge, equal tiles that meet
 /// merge into one of double the value, and a new tile appears after every move that changed the board.
@@ -19,6 +22,10 @@ public sealed class PowerUpGame
     private readonly Func<int, int> _nextRandom;
     private int[] _cells;
 
+    // The board and score from before the last move, or null when there is nothing to take back.
+    private int[]? _undoCells;
+    private int _undoScore;
+
     /// <summary>Starts a new game with two tiles.</summary>
     /// <param name="nextRandom">Given n, returns a number from 0 to n - 1.</param>
     public PowerUpGame(int target, Func<int, int> nextRandom) : this(new int[CellCount], 0, target, nextRandom)
@@ -29,8 +36,12 @@ public sealed class PowerUpGame
 
     private PowerUpGame(int[] cells, int score, int target, Func<int, int> nextRandom)
     {
+        if (!Goals.Contains(target)) throw new ArgumentException("The target must be one of the goals.", nameof(target));
+        if (score < 0) throw new ArgumentException("The score cannot be negative.", nameof(score));
+
         _cells = cells;
         Score = score;
+        Target = target;
         _nextRandom = nextRandom;
     }
 
@@ -50,12 +61,60 @@ public sealed class PowerUpGame
 
     public int HighestTile => _cells.Max();
 
+    /// <summary>The tile this game is played to, or <see cref="Endless"/>.</summary>
+    public int Target { get; private set; }
+
+    /// <summary>
+    /// Worked out from the board: won while the highest tile meets the target, lost when the board is full with
+    /// no equal neighbours. Keep going moves the target past the highest tile, so each win is reported once.
+    /// </summary>
+    public PowerUpStatus Status =>
+        Target != Endless && HighestTile >= Target ? PowerUpStatus.Won
+        : HasMove() ? PowerUpStatus.Playing
+        : PowerUpStatus.Lost;
+
+    /// <summary>One move can be taken back, but not while a win is waiting for an answer.</summary>
+    public bool CanUndo => _undoCells is not null && Status != PowerUpStatus.Won;
+
+    /// <summary>The first goal above a tile value, or <see cref="Endless"/> when the tile has passed them all.</summary>
+    public static int NextGoalAbove(int tile) => Goals.FirstOrDefault(goal => goal > tile, Endless);
+
+    /// <summary>Changes the target. If the highest tile already meets it, the game is won.</summary>
+    public void SetTarget(int goal)
+    {
+        if (!Goals.Contains(goal)) throw new ArgumentException("The target must be one of the goals.", nameof(goal));
+        Target = goal;
+    }
+
+    /// <summary>After a win: play on toward the next goal the board has not reached yet.</summary>
+    public void KeepGoing()
+    {
+        if (Status == PowerUpStatus.Won) Target = NextGoalAbove(HighestTile);
+    }
+
+    /// <summary>Takes back the last move: the board, the score and the tile that appeared.</summary>
+    public bool Undo()
+    {
+        if (!CanUndo) return false;
+
+        _cells = _undoCells!;
+        Score = _undoScore;
+        _undoCells = null;
+        LastSpawnIndex = -1;
+        return true;
+    }
+
     /// <summary>The cell the newest tile appeared in, or -1 if no tile has appeared since the game was set up.</summary>
     public int LastSpawnIndex { get; private set; } = -1;
 
-    /// <summary>Slides every tile toward one edge. Returns false, and changes nothing, if no tile can move or merge.</summary>
+    /// <summary>
+    /// Slides every tile toward one edge. Returns false, and changes nothing, if no tile can move or merge,
+    /// or if the game is won (waiting for an answer) or lost.
+    /// </summary>
     public bool Slide(SlideDirection direction)
     {
+        if (Status != PowerUpStatus.Playing) return false;
+
         int[] cells = (int[])_cells.Clone();
         int gained = 0;
 
@@ -68,6 +127,8 @@ public sealed class PowerUpGame
 
         if (cells.SequenceEqual(_cells)) return false;
 
+        _undoCells = _cells;
+        _undoScore = Score;
         _cells = cells;
         Score += gained;
         AddTile();
@@ -126,6 +187,18 @@ public sealed class PowerUpGame
         int index = empty[_nextRandom(empty.Length)];
         _cells[index] = _nextRandom(10) == 0 ? 4 : 2;
         LastSpawnIndex = index;
+    }
+
+    private bool HasMove()
+    {
+        for (int index = 0; index < CellCount; index++)
+        {
+            if (_cells[index] == 0) return true;
+            bool hasRightNeighbour = index % Size < Size - 1;
+            if (hasRightNeighbour && _cells[index] == _cells[index + 1]) return true;
+            if (index + Size < CellCount && _cells[index] == _cells[index + Size]) return true;
+        }
+        return false;
     }
 
     private static bool IsEmptyOrTile(int value) => value == 0 || (value >= 2 && (value & (value - 1)) == 0);

@@ -155,4 +155,273 @@ public class PowerUpGameTests
 
         Assert.Throws<ArgumentException>(() => Game(cells));
     }
+
+    // ---- Goal, win, loss ----
+
+    private static readonly int[] FullWithNoEqualNeighbours =
+    [
+        2, 4, 2, 4,
+        4, 2, 4, 2,
+        2, 4, 2, 4,
+        4, 2, 4, 2,
+    ];
+
+    [Fact]
+    public void A_new_game_is_being_played()
+    {
+        var game = new PowerUpGame(1024, LastCellAndATwo);
+
+        Assert.Equal(PowerUpStatus.Playing, game.Status);
+        Assert.Equal(1024, game.Target);
+        Assert.False(game.CanUndo);
+    }
+
+    [Fact]
+    public void Reaching_the_target_wins()
+    {
+        var game = Game(WithFirstRow(512, 512, 0, 0), target: 1024);
+        Assert.Equal(PowerUpStatus.Playing, game.Status);
+
+        game.Slide(SlideDirection.Left);
+
+        Assert.Equal(PowerUpStatus.Won, game.Status);
+    }
+
+    [Fact]
+    public void No_move_is_accepted_while_a_win_is_waiting()
+    {
+        var game = Game(WithFirstRow(512, 512, 0, 0), target: 1024);
+        game.Slide(SlideDirection.Left);
+        int[] won = game.Cells.ToArray();
+
+        Assert.False(game.Slide(SlideDirection.Down));
+
+        Assert.Equal(won, game.Cells);
+    }
+
+    [Theory]
+    [InlineData(1024, 1024, 2048)]
+    [InlineData(4096, 1024, 8192)] // steps already met are passed over
+    [InlineData(2048, 2048, 4096)]
+    [InlineData(8192, 8192, PowerUpGame.Endless)]
+    [InlineData(16384, 4096, PowerUpGame.Endless)]
+    public void Keep_going_raises_the_target_to_the_next_step_not_yet_reached(int highestTile, int target, int expectedTarget)
+    {
+        var game = Game(WithFirstRow(highestTile, 2, 0, 0), target: target);
+        Assert.Equal(PowerUpStatus.Won, game.Status);
+
+        game.KeepGoing();
+
+        Assert.Equal(expectedTarget, game.Target);
+        Assert.Equal(PowerUpStatus.Playing, game.Status);
+    }
+
+    [Fact]
+    public void Keep_going_does_nothing_when_no_win_is_waiting()
+    {
+        var game = Game(WithFirstRow(2, 4, 0, 0), target: 1024);
+
+        game.KeepGoing();
+
+        Assert.Equal(1024, game.Target);
+    }
+
+    [Fact]
+    public void Endless_never_wins()
+    {
+        var game = Game(WithFirstRow(8192, 8192, 0, 0), target: PowerUpGame.Endless);
+
+        game.Slide(SlideDirection.Left);
+
+        Assert.Equal(16384, game.HighestTile);
+        Assert.Equal(PowerUpStatus.Playing, game.Status);
+    }
+
+    [Fact]
+    public void Choosing_a_goal_already_met_wins_once()
+    {
+        var game = Game(WithFirstRow(2048, 2, 0, 0), target: PowerUpGame.Endless);
+
+        game.SetTarget(1024);
+        Assert.Equal(PowerUpStatus.Won, game.Status);
+
+        game.KeepGoing();
+        Assert.Equal(PowerUpStatus.Playing, game.Status);
+        Assert.Equal(4096, game.Target);
+    }
+
+    [Fact]
+    public void Choosing_a_goal_not_yet_met_just_changes_the_target()
+    {
+        var game = Game(WithFirstRow(512, 2, 0, 0), target: 1024);
+
+        game.SetTarget(4096);
+
+        Assert.Equal(4096, game.Target);
+        Assert.Equal(PowerUpStatus.Playing, game.Status);
+    }
+
+    [Fact]
+    public void A_goal_that_is_not_on_the_list_is_refused()
+    {
+        var game = Game(WithFirstRow(2, 4, 0, 0));
+
+        Assert.Throws<ArgumentException>(() => game.SetTarget(512));
+        Assert.Throws<ArgumentException>(() => Game(WithFirstRow(2, 4, 0, 0), target: 3));
+        Assert.Throws<ArgumentException>(() => new PowerUpGame(-1, LastCellAndATwo));
+    }
+
+    [Fact]
+    public void A_full_board_with_no_equal_neighbours_is_lost()
+    {
+        var game = Game(FullWithNoEqualNeighbours, target: 1024);
+
+        Assert.Equal(PowerUpStatus.Lost, game.Status);
+        Assert.False(game.Slide(SlideDirection.Left));
+    }
+
+    [Theory]
+    [InlineData(15, 4)]  // the last cell now equals the cells to its left and above it
+    [InlineData(0, 4)]   // the first cell now equals the cells to its right and below it
+    [InlineData(0, 0)]   // an empty cell
+    public void A_board_with_a_possible_move_is_not_lost(int index, int value)
+    {
+        int[] cells = FullWithNoEqualNeighbours.ToArray();
+        cells[index] = value;
+
+        Assert.Equal(PowerUpStatus.Playing, Game(cells, target: 1024).Status);
+    }
+
+    [Fact]
+    public void The_move_that_fills_the_board_loses_the_game()
+    {
+        int[] cells = FullWithNoEqualNeighbours.ToArray();
+        (cells[0], cells[1], cells[2], cells[3]) = (0, 2, 4, 2);
+        var game = Game(cells, target: 1024, random: Scripted(0, 0)); // the only empty cell gets a 4
+
+        Assert.True(game.Slide(SlideDirection.Left));
+
+        Assert.Equal(FullWithNoEqualNeighbours, game.Cells);
+        Assert.Equal(PowerUpStatus.Lost, game.Status);
+    }
+
+    [Fact]
+    public void A_winning_move_that_also_fills_the_board_is_a_win_first_and_a_loss_after_keep_going()
+    {
+        var game = Game(
+        [
+            512, 512, 4, 2,
+            2, 8, 4, 8,
+            4, 2, 8, 2,
+            2, 4, 2, 4,
+        ], target: 1024, random: Scripted(0, 0)); // the freed cell gets a 4
+
+        game.Slide(SlideDirection.Left);
+        Assert.Equal([1024, 4, 2, 4], game.Cells.Take(4));
+        Assert.Equal(PowerUpStatus.Won, game.Status);
+
+        game.KeepGoing();
+        Assert.Equal(PowerUpStatus.Lost, game.Status);
+        Assert.Equal(2048, game.Target);
+    }
+
+    [Theory]
+    [InlineData(2, 1024)]
+    [InlineData(512, 1024)]
+    [InlineData(1024, 2048)]
+    [InlineData(2048, 4096)]
+    [InlineData(4096, 8192)]
+    [InlineData(8192, PowerUpGame.Endless)]
+    [InlineData(131072, PowerUpGame.Endless)]
+    public void The_next_goal_is_the_first_one_above_the_tile(int tile, int expected)
+    {
+        Assert.Equal(expected, PowerUpGame.NextGoalAbove(tile));
+    }
+
+    // ---- Undo ----
+
+    [Fact]
+    public void Undo_restores_the_board_and_score_from_before_the_move()
+    {
+        var game = Game(WithFirstRow(2, 2, 0, 0), score: 10);
+        game.Slide(SlideDirection.Left);
+        Assert.Equal(14, game.Score);
+        Assert.True(game.CanUndo);
+
+        Assert.True(game.Undo());
+
+        Assert.Equal(WithFirstRow(2, 2, 0, 0), game.Cells);
+        Assert.Equal(10, game.Score);
+        Assert.Equal(-1, game.LastSpawnIndex);
+    }
+
+    [Fact]
+    public void Undo_is_one_step_only()
+    {
+        var game = Game(WithFirstRow(2, 2, 0, 0));
+        game.Slide(SlideDirection.Left);
+        game.Slide(SlideDirection.Right);
+        game.Undo();
+        int[] afterFirstMove = game.Cells.ToArray();
+
+        Assert.False(game.CanUndo);
+        Assert.False(game.Undo());
+
+        Assert.Equal(afterFirstMove, game.Cells);
+        Assert.True(game.Slide(SlideDirection.Right));
+        Assert.True(game.CanUndo); // available again after the next move
+    }
+
+    [Fact]
+    public void Undo_is_not_available_before_the_first_move()
+    {
+        var game = Game(WithFirstRow(2, 2, 0, 0));
+
+        Assert.False(game.CanUndo);
+        Assert.False(game.Undo());
+    }
+
+    [Fact]
+    public void A_move_that_changes_nothing_leaves_undo_as_it_was()
+    {
+        // The new tile lands at the left edge of the second row, so sliding left again moves nothing.
+        var game = Game(WithFirstRow(0, 0, 2, 4), random: Scripted(2, 5));
+        Assert.True(game.Slide(SlideDirection.Left));
+        Assert.False(game.Slide(SlideDirection.Left));
+
+        Assert.True(game.Undo());
+
+        Assert.Equal(WithFirstRow(0, 0, 2, 4), game.Cells);
+    }
+
+    [Fact]
+    public void Undo_after_a_loss_returns_to_playing()
+    {
+        int[] cells = FullWithNoEqualNeighbours.ToArray();
+        (cells[0], cells[1], cells[2], cells[3]) = (0, 2, 4, 2);
+        var game = Game(cells, target: 1024, random: Scripted(0, 0));
+        game.Slide(SlideDirection.Left);
+        Assert.Equal(PowerUpStatus.Lost, game.Status);
+
+        Assert.True(game.Undo());
+
+        Assert.Equal(cells, game.Cells);
+        Assert.Equal(PowerUpStatus.Playing, game.Status);
+    }
+
+    [Fact]
+    public void Undo_is_not_available_while_a_win_is_waiting_and_leaves_the_target_alone_afterwards()
+    {
+        var game = Game(WithFirstRow(512, 512, 0, 0), target: 1024);
+        game.Slide(SlideDirection.Left);
+
+        Assert.False(game.CanUndo);
+        Assert.False(game.Undo());
+
+        game.KeepGoing();
+        Assert.True(game.Undo());
+        Assert.Equal(2048, game.Target);
+        Assert.Equal(PowerUpStatus.Playing, game.Status);
+        Assert.Equal(512, game.HighestTile);
+    }
 }
