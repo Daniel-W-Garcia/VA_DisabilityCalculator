@@ -57,7 +57,10 @@ public partial class PowerUpPage : ContentPage
         }
 
         Render();
-        await ShowWinOrLossAsync(); // a message that was never answered is shown again
+
+        // A page opened for the first time has no window yet. A message asked for now would be held back and shown
+        // on top of the one OnLoaded shows, with its answer ignored; OnLoaded alone shows it.
+        if (Handler is not null) await ShowWinOrLossAsync(); // a message that was never answered is shown again
     }
 
     protected override void OnHandlerChanged()
