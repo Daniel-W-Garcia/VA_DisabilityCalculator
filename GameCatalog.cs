@@ -13,5 +13,6 @@ public static class GameCatalog
     public static IReadOnlyList<GameInfo> Games { get; } =
     [
         new("Knight's Tour", "Move the knight to every square exactly once.", "knighttour"),
+        new("Power Up", "Slide the tiles. Equal tiles merge and double.", "powerup"),
     ];
 }

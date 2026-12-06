@@ -7,6 +7,7 @@ public partial class AppShell : Shell
         InitializeComponent();
         Routing.RegisterRoute("knighttour", typeof(KnightTourPage));
         Routing.RegisterRoute("games", typeof(GamesPage));
+        Routing.RegisterRoute("powerup", typeof(PowerUpPage));
         Routing.RegisterRoute("mainpage", typeof(MainPage));
     }
 }

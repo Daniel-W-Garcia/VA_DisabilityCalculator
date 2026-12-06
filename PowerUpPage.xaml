@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="VACalculatorApp.PowerUpPage"
+             Title="Power Up">
+
+    <!-- No scroll view around the board: it would take vertical swipes. The three panels are arranged in code:
+         stacked when the page is tall, board beside the other two when it is wide. -->
+    <Grid x:Name="RootGrid" Padding="16,8,16,12" RowSpacing="10" ColumnSpacing="16">
+
+        <Grid x:Name="HeaderPanel" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" RowSpacing="2" ColumnSpacing="8">
+            <Label x:Name="ScoreLabel" FontSize="18" FontAttributes="Bold" LineBreakMode="WordWrap" />
+            <Label x:Name="BestLabel" Grid.Column="1" FontSize="18" HorizontalTextAlignment="End" LineBreakMode="WordWrap" />
+            <HorizontalStackLayout Grid.Row="1" Spacing="8">
+                <Label Text="Goal:" FontSize="18" VerticalTextAlignment="Center" />
+                <Picker x:Name="GoalPicker" Title="Goal" FontSize="18" MinimumWidthRequest="96"
+                        SelectedIndexChanged="GoalPicker_OnSelectedIndexChanged"
+                        SemanticProperties.Hint="Chooses the tile to reach" />
+            </HorizontalStackLayout>
+            <Label x:Name="TopTileLabel" Grid.Row="1" Grid.Column="1" FontSize="18" HorizontalTextAlignment="End"
+                   VerticalTextAlignment="Center" LineBreakMode="WordWrap" />
+        </Grid>
+
+        <!-- Takes the space that is left; the board is the largest square that fits in it. -->
+        <Grid x:Name="BoardHost" SizeChanged="BoardHost_OnSizeChanged">
+            <Border x:Name="BoardFrame" StrokeThickness="0" Padding="6"
+                    HorizontalOptions="Center" VerticalOptions="Center">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10" />
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <PanGestureRecognizer PanUpdated="Board_OnPanUpdated" />
+                </Border.GestureRecognizers>
+                <!-- The 16 cells are added in code -->
+                <Grid x:Name="BoardGrid" RowDefinitions="*,*,*,*" ColumnDefinitions="*,*,*,*"
+                      RowSpacing="6" ColumnSpacing="6" />
+            </Border>
+        </Grid>
+
+        <ScrollView x:Name="ControlsPanel">
+            <VerticalStackLayout Spacing="12">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto,*" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="6">
+                    <Button Grid.Row="0" Grid.Column="2" Text="↑" Clicked="SlideUp_OnClicked"
+                            WidthRequest="64" HeightRequest="48" FontSize="22" FontAutoScalingEnabled="False"
+                            SemanticProperties.Description="Slide up" />
+                    <Button Grid.Row="1" Grid.Column="1" Text="←" Clicked="SlideLeft_OnClicked"
+                            WidthRequest="64" HeightRequest="48" FontSize="22" FontAutoScalingEnabled="False"
+                            SemanticProperties.Description="Slide left" />
+                    <Button Grid.Row="1" Grid.Column="2" Text="↓" Clicked="SlideDown_OnClicked"
+                            WidthRequest="64" HeightRequest="48" FontSize="22" FontAutoScalingEnabled="False"
+                            SemanticProperties.Description="Slide down" />
+                    <Button Grid.Row="1" Grid.Column="3" Text="→" Clicked="SlideRight_OnClicked"
+                            WidthRequest="64" HeightRequest="48" FontSize="22" FontAutoScalingEnabled="False"
+                            SemanticProperties.Description="Slide right" />
+                </Grid>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Button x:Name="UndoButton" Text="Undo" FontSize="16" FontAttributes="Bold" LineBreakMode="WordWrap" Clicked="Undo_OnClicked"
+                            SemanticProperties.Hint="Takes back your last move" />
+                    <Button Grid.Column="1" Text="New Game" FontSize="16" FontAttributes="Bold" LineBreakMode="WordWrap" Clicked="NewGame_OnClicked" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

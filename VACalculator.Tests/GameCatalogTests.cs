@@ -14,6 +14,16 @@ public class GameCatalogTests
     }
 
     [Fact]
+    public void Power_Up_is_listed_second_with_its_route()
+    {
+        GameInfo game = GameCatalog.Games[1];
+
+        Assert.Equal("Power Up", game.Name);
+        Assert.Equal("powerup", game.Route);
+        Assert.Equal("Slide the tiles. Equal tiles merge and double.", game.Description);
+    }
+
+    [Fact]
     public void Every_game_has_a_name_a_description_and_a_route()
     {
         Assert.NotEmpty(GameCatalog.Games);

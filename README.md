@@ -2,7 +2,7 @@
 
 This is a .NET MAUI application built in C# that helps users estimate combined VA disability ratings and compensation based on disability percentages and dependent information.
 
-In addition to the calculator, the app has a Games screen, opened from the Games button at the bottom of the calculator. Knight’s Tour is the first game on it.
+In addition to the calculator, the app has a Games screen, opened from the Games button at the bottom of the calculator. It lists Knight’s Tour and Power Up.
 
 ## Features
 
@@ -22,6 +22,12 @@ In addition to the calculator, the app has a Games screen, opened from the Games
 - Play an interactive Knight’s Tour puzzle
 - Restart the game and choose a starting position
 - Tracks moves and win/loss state
+
+### Power Up Game
+- Slide the tiles on a 4x4 board; equal tiles merge and double
+- Choose a goal from 1,024 to 8,192, or play Endless
+- Swipe the board or use the arrow buttons; Undo takes back one move
+- Your game, best score and highest tile are kept on the phone
 
 
 ## How It Works
@@ -90,6 +96,12 @@ dotnet test VACalculator.Tests
 1. Tap Games at the bottom of the calculator, then Knight’s Tour
 2. Select a starting square
 3. Continue making valid knight moves until no legal moves remain or the tour is completed
+
+### Power Up
+1. Tap Games at the bottom of the calculator, then Power Up
+2. Swipe the board, or tap an arrow button, to slide every tile that way
+3. Two equal tiles that meet become one tile of twice the value
+4. Reach your goal tile to win, then keep going or start a new game
 
 ## Notes
 
