@@ -1,6 +1,6 @@
 # Power Up: a slide, merge and double number puzzle
 
-Status: awaiting approval
+Status: approved 2026-12-05
 Date: 2026-12-05
 
 ## Why
